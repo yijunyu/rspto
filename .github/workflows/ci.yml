@@ -56,6 +56,15 @@ jobs:
       # No toolchain action: `rust-toolchain.toml` is the single pin, and
       # letting the runner honour it is what keeps CI and a contributor's
       # machine on the same compiler.
+      # Only the pypto submodule, and only one commit deep. The assembler
+      # pin lives in two places -- `PINNED_PTOAS` in pto-to-ascendc.rs and
+      # `PTOAS_VERSION` in the submodule's toolchain/versions.env -- and they
+      # had drifted 15 releases apart before a test compared them. Without
+      # this checkout that test skips, so the gate would pass while the pin
+      # rots. The cann-recipes-infer submodule is deliberately NOT fetched
+      # here; its reachability is a separate job's measurement.
+      - name: Fetch the pypto submodule (assembler-pin cross-check)
+        run: git submodule update --init --depth 1 third_party/pypto
       - name: Show the pinned toolchain
         run: rustc --version && cargo --version
       - name: Format

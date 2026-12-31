@@ -208,13 +208,20 @@ fn die(code: u8, msg: &str) -> ExitCode {
     ExitCode::from(code)
 }
 
-/// The version of `ptoas` this repository pins, from `toolchain/versions.env`.
+/// The version of `ptoas` this repository pins.
+///
+/// The single source of truth is `PTOAS_VERSION` in
+/// `third_party/pypto/toolchain/versions.env`, in the pinned pypto submodule,
+/// and `the_pinned_ptoas_matches_its_source_of_truth` asserts the two agree.
+/// That test exists because this constant had drifted to `v0.70` while the
+/// file it cites said `v0.85` -- fifteen releases, with a doc comment claiming
+/// it came from there and nothing checking that it did.
 ///
 /// Checked and REPORTED, never enforced. A mismatch is worth saying out loud
 /// because the emitted C++ is what reaches the device, but refusing to run
 /// would make the tool useless on a machine with a working assembler of a
 /// different version -- which is the common case while a pin is being moved.
-const PINNED_PTOAS: &str = "v0.70";
+const PINNED_PTOAS: &str = "v0.85";
 
 /// Locate the assembler: `$PTOAS` first, then `ptoas` on `PATH`.
 fn find_ptoas() -> Option<String> {
@@ -256,9 +263,11 @@ fn assemble_with_ptoas(input: &str, dest: &str, verbose: bool) -> ExitCode {
             UNAVAILABLE,
             &format!(
                 "{input}: the PTO route needs the `ptoas` assembler, which is not on PATH.\n\n\
-                 Install the pinned wheel ({PINNED_PTOAS}; see toolchain/versions.env), or \
-                 point $PTOAS at the binary. From tile-dialect MLIR this tool needs \
-                 nothing: pto-to-ascendc <kernel>.tile"
+                 Install the pinned wheel ({PINNED_PTOAS}): \
+                 third_party/pypto/docker/scripts/pypto-install-ptoas.sh, whose \
+                 versions come from third_party/pypto/toolchain/versions.env. \
+                 Or point $PTOAS at the binary. From tile-dialect MLIR this tool \
+                 needs nothing: pto-to-ascendc <kernel>.tile"
             ),
         );
     };

@@ -103,7 +103,20 @@ fn stored() -> Vec<PathBuf> {
     out
 }
 
-fn assembles(src: &Path) -> (bool, String) {
+/// Exit code 4 across these tools means UNAVAILABLE: a thing this route needs
+/// is not installed. It is NOT "the input is bad", and conflating the two is
+/// how a gate reports a corpus defect when the real news is a missing tool.
+const UNAVAILABLE: i32 = 4;
+
+enum Assembly {
+    Ok,
+    /// The assembler ran and refused the artefact. This is a real finding.
+    Refused(String),
+    /// No assembler here, so nothing was measured. Not a finding either way.
+    NoAssembler(String),
+}
+
+fn assembles(src: &Path) -> Assembly {
     let out = Command::new(env!("CARGO_BIN_EXE_pto-to-ascendc"))
         .arg(src)
         .arg("-o")
@@ -115,7 +128,13 @@ fn assembles(src: &Path) -> (bool, String) {
         String::from_utf8_lossy(&out.stdout),
         String::from_utf8_lossy(&out.stderr)
     );
-    (out.status.success(), text)
+    if out.status.success() {
+        Assembly::Ok
+    } else if out.status.code() == Some(UNAVAILABLE) {
+        Assembly::NoAssembler(text)
+    } else {
+        Assembly::Refused(text)
+    }
 }
 
 fn relative(p: &Path) -> String {
@@ -138,8 +157,31 @@ fn the_corpus_stores_pto_to_check() {
     );
 }
 
+/// True when `ptoas` is absent, measured by asking the tool rather than by
+/// looking for a binary ourselves -- the tool owns the search ($PTOAS, PATH)
+/// and a second implementation here could disagree with it.
+fn no_assembler_here() -> Option<String> {
+    match stored().first().map(|p| assembles(p)) {
+        Some(Assembly::NoAssembler(text)) => Some(text),
+        _ => None,
+    }
+}
+
 #[test]
 fn every_stored_pto_assembles_or_is_a_recorded_defect() {
+    // UNMEASURED IS NOT PASSED. Without `ptoas` this gate cannot say anything
+    // about the corpus, and it used to report that as every artefact being
+    // broken -- which is how a clean CI runner turned a missing tool into 40
+    // corpus defects. Say plainly that nothing was measured, and stop.
+    if let Some(why) = no_assembler_here() {
+        eprintln!(
+            "UNMEASURED: no `ptoas` on this machine, so whether the stored PTO \
+             assembles was NOT checked. This is not a pass over the corpus.\n{}",
+            why.trim()
+        );
+        return;
+    }
+
     let mut unexpected_fail = Vec::new();
     let mut unexpected_pass = Vec::new();
     let mut expected_fail = 0;
@@ -147,14 +189,13 @@ fn every_stored_pto_assembles_or_is_a_recorded_defect() {
     for path in stored() {
         let rel = relative(&path);
         let known = KNOWN_INVALID.iter().find(|(p, _, _)| *p == rel);
-        let (ok, text) = assembles(&path);
 
-        match (ok, known) {
-            (true, Some((_, defect, _))) => unexpected_pass.push(format!(
+        match (assembles(&path), known) {
+            (Assembly::Ok, Some((_, defect, _))) => unexpected_pass.push(format!(
                 "{rel}: listed as invalid ({defect}) but it now assembles -- \
                  the emitter defect looks fixed, so drop it from KNOWN_INVALID"
             )),
-            (false, None) => {
+            (Assembly::Refused(text), None) => {
                 let first = text
                     .lines()
                     .find(|l| l.contains("error:"))
@@ -163,8 +204,13 @@ fn every_stored_pto_assembles_or_is_a_recorded_defect() {
                     "{rel}: does not assemble and is not recorded: {first}"
                 ));
             }
-            (false, Some(_)) => expected_fail += 1,
-            (true, None) => {}
+            (Assembly::Refused(_), Some(_)) => expected_fail += 1,
+            (Assembly::Ok, None) => {}
+            // The assembler vanished mid-walk: report rather than miscount.
+            (Assembly::NoAssembler(text), _) => unexpected_fail.push(format!(
+                "{rel}: the assembler became unavailable during the walk: {}",
+                text.trim()
+            )),
         }
     }
 
@@ -199,8 +245,16 @@ fn the_recorded_defects_still_fail_for_the_recorded_reason() {
             path.is_file(),
             "{rel}: recorded as invalid but the file is gone"
         );
-        let (ok, text) = assembles(&path);
-        assert!(!ok, "{rel}: now assembles; drop it from KNOWN_INVALID");
+        let text = match assembles(&path) {
+            Assembly::Ok => panic!("{rel}: now assembles; drop it from KNOWN_INVALID"),
+            Assembly::Refused(text) => text,
+            // Same reasoning as the gate above: with no assembler, "still
+            // fails for the recorded reason" is unmeasured, not confirmed.
+            Assembly::NoAssembler(_) => {
+                eprintln!("UNMEASURED: no `ptoas`, so {rel}'s recorded cause was not re-checked");
+                continue;
+            }
+        };
         assert!(
             text.contains(needle),
             "{rel}: still fails, but not with `{needle}`. The cause changed, so the \
@@ -215,5 +269,64 @@ fn the_recorded_defects_still_fail_for_the_recorded_reason() {
         "{} artefact(s) are still recorded as invalid; the corpus is not yet \
          fully assembling",
         KNOWN_INVALID.len()
+    );
+}
+
+/// The pin in the source must equal the pin in the file the source cites.
+///
+/// This is the drift that produced the previous two defects at once: the
+/// constant said `v0.70`, the cited file said `v0.85`, and the error message
+/// pointed at `toolchain/versions.env` -- a path that does not exist at this
+/// repository's root, because the file lives in the pinned pypto submodule.
+/// A doc comment naming a source of truth is not a check that the source was
+/// read; this is.
+#[test]
+fn the_pinned_ptoas_matches_its_source_of_truth() {
+    let env = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../third_party/pypto/toolchain/versions.env");
+    if !env.is_file() {
+        // The submodule is not initialised. Unmeasured, and said so: the
+        // five main CI jobs deliberately do not fetch submodules, because
+        // the workspace does not build against them.
+        eprintln!(
+            "UNMEASURED: {} is absent (pypto submodule not initialised), so the \
+             ptoas pin was not cross-checked",
+            env.display()
+        );
+        return;
+    }
+    let text = std::fs::read_to_string(&env).expect("versions.env is readable");
+    let declared = text
+        .lines()
+        .find_map(|l| l.strip_prefix("PTOAS_VERSION="))
+        .map(str::trim)
+        .expect("versions.env declares PTOAS_VERSION");
+    assert_eq!(
+        PINNED_PTOAS_FOR_TEST, declared,
+        "the assembler pin in pto-to-ascendc.rs is {PINNED_PTOAS_FOR_TEST}, but \
+         third_party/pypto/toolchain/versions.env declares {declared}. One of \
+         them is stale; the file is the source of truth."
+    );
+}
+
+/// Mirrors `PINNED_PTOAS` in the binary, which an integration test cannot
+/// import. Kept beside the test that uses it so the duplication is visible,
+/// and asserted against the binary's own `--help` output below.
+const PINNED_PTOAS_FOR_TEST: &str = "v0.85";
+
+/// And the mirror must track the binary, or the test above checks a copy that
+/// has itself gone stale.
+#[test]
+fn the_tests_mirror_of_the_pin_matches_the_binary() {
+    let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/bin/pto-to-ascendc.rs");
+    let text = std::fs::read_to_string(&src).expect("the binary's source is readable");
+    let line = text
+        .lines()
+        .find(|l| l.contains("const PINNED_PTOAS:"))
+        .expect("pto-to-ascendc.rs declares PINNED_PTOAS");
+    assert!(
+        line.contains(PINNED_PTOAS_FOR_TEST),
+        "this test file mirrors the pin as {PINNED_PTOAS_FOR_TEST}, but the binary \
+         declares: {line}"
     );
 }
