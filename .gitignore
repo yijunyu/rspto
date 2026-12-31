@@ -1,0 +1,240 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+build_output/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# IDEs
+.vscode/
+.idea/
+.devcontainer/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# C++ build artifacts
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+*.out
+*.app
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+install_manifest.txt
+compile_commands.json
+CTestTestfile.cmake
+_deps/
+build/
+cmake-build-*/
+!CMakeLists.txt
+
+# Compiled Object files
+*.slo
+*.lo
+*.o
+*.obj
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Libraries
+*.lib
+*.a
+*.la
+*.lai
+
+# Shared objects (inc. Windows DLLs)
+*.dll
+*.so
+*.so.*
+*.dylib
+
+# Executables
+*.exe
+*.out
+*.app
+*.i*86
+*.x86_64
+*.hex
+
+# Debug files
+*.dSYM/
+*.su
+*.idb
+*.pdb
+
+# Kernel Module Compile Results
+*.mod*
+*.cmd
+.tmp_versions/
+modules.order
+Module.symvers
+Mkfile.old
+dkms.conf
+
+# Python testing
+.pytest_cache/
+.cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb_checkpoints
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# ruff
+.ruff_cache/
+
+# Pyre type checker
+.pyre/
+
+# AI coding assistant folders
+.cursor/
+.vs/
+.history/
+.agent/
+.copilot/
+
+# Local Superpowers design, plan, and execution artifacts
+.superpowers/
+
+# Claude settings (contains auth tokens)
+.claude/settings.local.json
+
+# Known issues tracking (local-only, per-developer)
+KNOWN_ISSUES.md
+# Local-only tracking stores: per-developer, written by tooling here, never
+# shared. Same class as KNOWN_ISSUES.md above.
+benchmarks/tilecov/feedback.db
+benchmarks/tilecov/feedback.db-shm
+benchmarks/tilecov/feedback.db-wal
+
+# Local testing environment configuration
+.claude/skills/testing/testing.env
+
+# Per-developer worktrees managed by AI agents
+.claude/worktrees/
+
+# Local scratch space (per-developer, not shared)
+.scratch/
+
+# Documentation build
+site/
+
+# Package managers
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.temp
+tmp/
+temp/
+
+# Backup files
+*.bak
+*.backup
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Project specific (adjust as needed)
+# Shared documentation theme checked out at docs/theme-revision.txt.
+.site-theme/
+
+# Generated files
+generated/
+gen/
+
+# Test outputs
+test-results/
+coverage.xml
+*.profraw
+*.profdata
+
+# Package distributions
+dist/
+wheelhouse/
+undiscovered_cases.txt
+
+# Rust build artifacts (this repository IS the Cargo workspace since the
+# 2026-12-27 lift; these rules were rust/-prefixed before it).
+target/
+# `profile` defaults to ./ds4-tune.json. The committed sample is now AT the
+# repository root (it was ds4-tune.json before the 2026-12-27 lift), so
+# the old `/ds4-tune.json` rule would have ignored the tracked file itself.
+ds4-rs-ascend/target/
+# The excluded crates are separate cargo roots, and the lifted-kernel compile
+# gate writes a scratch crate under the ptoas_rs crate's own target dir.
+crates/*/target/
+examples/*/*/target/
+# rustc writes these beside the crate when it panics, and tile_std panics under
+# debuginfo on the pinned nightly (see its Cargo.toml). One got committed once.
+rustc-ice-*.txt
+demo/out/
+
+.demo-env/
+
+# Demo recordings: produced by `demo/run.sh publish`, deliberately untracked.
+# They were 46 MB of a 48 MB repository, and the scenes that generate them
+# (demo/scenes/, demo/narration/) are checked in, so the artefact need not be.
+demo/media/

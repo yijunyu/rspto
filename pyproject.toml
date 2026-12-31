@@ -1,0 +1,51 @@
+# Python packaging for the `rspto` CLI.
+#
+# Why a wheel at all: PyPTO's `@pl.jit.pto` can take a `.tile` kernel, and to
+# convert one it needs this binary. Without a wheel every PyPTO user who wants
+# that route has to install a Rust toolchain, clone this repository, build it,
+# and set RSPTO_ROOT. With one, `pip install rspto` puts the binary on PATH and
+# PyPTO's own discovery finds it with no configuration at all -- a `.pto`
+# kernel already needed nothing, and this is what makes `.tile` the same.
+#
+# `setuptools-rust`'s RustBin, not maturin/pyo3: rspto is a COMMAND, not a
+# Python extension module. RustBin builds the binary and installs it into the
+# environment's scripts directory, which is on PATH inside a venv. There is no
+# importable `rspto` Python module and deliberately so -- adding one would
+# invite callers to bypass the CLI contract that `--version` and the exit codes
+# define.
+
+[build-system]
+requires = ["setuptools>=64", "setuptools-rust>=1.9"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rspto"
+version = "0.1.0"
+description = "Lower a tile-dialect MLIR kernel to PTO assembly"
+readme = "README.md"
+requires-python = ">=3.8"
+# SPDX expression, not `{ text = ... }` plus License classifiers: setuptools
+# deprecated that pair and warns on every build, and the warning becomes an
+# error in a future release. The expression carries the same dual licence.
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+keywords = ["mlir", "pto", "ascend", "kernel", "compiler"]
+classifiers = [
+    "Programming Language :: Rust",
+    "Topic :: Software Development :: Compilers",
+]
+
+[project.urls]
+Homepage = "https://github.com/yijunyu/rspto"
+
+[tool.setuptools]
+# No Python packages: the wheel's entire payload is the binary below.
+packages = []
+
+[[tool.setuptools-rust.bins]]
+target = "rspto"
+path = "crates/rspto/Cargo.toml"
+# `release`, always. A debug rspto is slower and, more to the point, a wheel is
+# a distribution artefact -- shipping one built with debug assertions would
+# make a user's conversion behave differently from the maintainer's.
+debug = false

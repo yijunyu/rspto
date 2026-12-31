@@ -1,0 +1,39 @@
+{
+ "model": "glm_5_3",
+ "arm": "torch-ascend",
+ "shape": {
+  "batch": 1,
+  "seq": 128,
+  "tag": "b1_s128"
+ },
+ "tokens": 128,
+ "seconds": 426.666667,
+ "tokens_per_s": 0.3,
+ "repeat": 1,
+ "warmup": 0,
+ "timed": "decode",
+ "wall_seconds": 534.567786,
+ "all_seconds": [
+  534.567786
+ ],
+ "all_decode_seconds": [
+  426.666667
+ ],
+ "device": "unknown",
+ "cann": "unknown",
+ "host": "mac",
+ "run_host": "910b",
+ "loaded": {
+  "checkpoint": "/data0/glm53-gguf/GLM-5.3-Flash-Q2_K_S-00001-of-00002.gguf",
+  "revision": "zai/glm-5.3-flash",
+  "framework": "llama.cpp",
+  "quant": "Q2_K_S",
+  "fingerprint": null,
+  "fingerprint_basis": "path not readable on mac: /data0/glm53-gguf/GLM-5.3-Flash-Q2_K_S-00001-of-00002.gguf"
+ },
+ "command": "bash /tmp/measure_glm_base.sh",
+ "command_text": "bash /tmp/measure_glm_base.sh",
+ "log": "\n\nLoading model... |\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b \b\n\n\u2584\u2584 \u2584\u2584\n\u2588\u2588 \u2588\u2588\n\u2588\u2588 \u2588\u2588  \u2580\u2580\u2588\u2584 \u2588\u2588\u2588\u2584\u2588\u2588\u2588\u2584  \u2580\u2580\u2588\u2584    \u2584\u2588\u2588\u2588\u2588 \u2588\u2588\u2588\u2588\u2584 \u2588\u2588\u2588\u2588\u2584\n\u2588\u2588 \u2588\u2588 \u2584\u2588\u2580\u2588\u2588 \u2588\u2588 \u2588\u2588 \u2588\u2588 \u2584\u2588\u2580\u2588\u2588    \u2588\u2588    \u2588\u2588 \u2588\u2588 \u2588\u2588 \u2588\u2588\n\u2588\u2588 \u2588\u2588 \u2580\u2588\u2584\u2588\u2588 \u2588\u2588 \u2588\u2588 \u2588\u2588 \u2580\u2588\u2584\u2588\u2588 \u2588\u2588 \u2580\u2588\u2588\u2588\u2588 \u2588\u2588\u2588\u2588\u2580 \u2588\u2588\u2588\u2588\u2580\n                                    \u2588\u2588    \u2588\u2588\n                                    \u2580\u2580    \u2580\u2580\n\nbuild      : b1-51831d4\nmodel      : /data0/glm53-gguf/GLM-5.3-Flash-Q2_K_S-00001-of-00002.gguf\nftype      : Q2_K - Medium\nmodalities : text\n\navailable commands:\n  /exit or Ctrl+C     stop or exit\n  /regen              regenerate the last response\n  /clear              clear the chat history\n  /read <file>        add a text file\n  /glob <pattern>     add text files using globbing pattern\n\n\n\n> Explain the concept of quantum computing in simple terms.\n\n[Start thinking]\n\nThe user wants a simple explanation of quantum computing. This is a common request and I should aim for clarity, accessibility, and accuracy. Let me think about how to explain this well.\n\nKey concepts to cover:\n1. Classical bits vs qubits\n2. Superposition\n3. Entanglement\n4. Why this matters (parallelism, certain problems being faster)\n5. Maybe a simple analogy or two\n6. Caveats about what quantum computers can and can't do (avoid the common misconception that they're just \"faster computers\")\n\nLet me think about good analogies:\n- Coin analogy for superposition: a classical\n\n[ Prompt: 1.3 t/s | Generation: 0.3 t/s ]\n\n\nExiting...\n",
+ "decoded": "[Start thinking]\n\nThe user wants a simple explanation of quantum computing. This is a common request and I should aim for clarity, accessibility, and accuracy. Let me think about how to explain this well.\n\nKey concepts to cover:\n1. Classical bits vs qubits\n2. Superposition\n3. Entanglement\n4. Why this matters (parallelism, certain problems being faster)\n5. Maybe a simple analogy or two\n6. Caveats about what quantum computers can and can't do (avoid the common misconception that they're just \"faster computers\")\n\nLet me think about good analogies:\n- Coin analogy for superposition: a classical",
+ "utc": "2026-12-10T15:22:07Z"
+}

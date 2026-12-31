@@ -1,0 +1,36 @@
+{
+ "model": "glm_5_3",
+ "shape_tag": "b1_s128",
+ "shape": {
+  "batch": 1,
+  "seq": 128,
+  "tag": "b1_s128"
+ },
+ "rspto_tokens_per_s": 0.025,
+ "baseline_tokens_per_s": 0.3,
+ "baseline_arm": "torch-ascend",
+ "rspto_loaded": {
+  "checkpoint": "/data0/glm53-gguf/GLM-5.3-Flash-Q2_K_S-00001-of-00002.gguf",
+  "revision": "zai/glm-5.3-flash",
+  "framework": "rspto-engine",
+  "quant": "Q2_K_S",
+  "fingerprint": null,
+  "fingerprint_basis": "path not readable on mac: /data0/glm53-gguf/GLM-5.3-Flash-Q2_K_S-00001-of-00002.gguf"
+ },
+ "baseline_loaded": {
+  "checkpoint": "/data0/glm53-gguf/GLM-5.3-Flash-Q2_K_S-00001-of-00002.gguf",
+  "revision": "zai/glm-5.3-flash",
+  "framework": "llama.cpp",
+  "quant": "Q2_K_S",
+  "fingerprint": null,
+  "fingerprint_basis": "path not readable on mac: /data0/glm53-gguf/GLM-5.3-Flash-Q2_K_S-00001-of-00002.gguf"
+ },
+ "run_host": "910b",
+ "policy_asserted": "zai/glm-5.3-flash",
+ "ratio": 0.0833,
+ "text_matched": false,
+ "pass": false,
+ "shape_matched": true,
+ "rule": "pass iff the arms DECODE THE SAME TEXT and rspto tokens/s >= torch-ascend tokens/s on the same shape",
+ "utc": "2026-12-13T20:12:15Z"
+}

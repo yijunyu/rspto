@@ -1,0 +1,36 @@
+{
+ "model": "deepseek_v41",
+ "shape_tag": "b1_s128",
+ "shape": {
+  "batch": 1,
+  "seq": 128,
+  "tag": "b1_s128"
+ },
+ "rspto_tokens_per_s": 0.215,
+ "baseline_tokens_per_s": 1.7,
+ "baseline_arm": "torch-ascend",
+ "rspto_loaded": {
+  "checkpoint": "/data0/ds4v41-unsloth-ud-iq1s/UD-IQ1_S/DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00001-of-00005.gguf",
+  "revision": "deepseek/deepseek-v4.1-flash-1017",
+  "framework": "rspto-engine",
+  "quant": "UD-IQ1_S",
+  "fingerprint": null,
+  "fingerprint_basis": "path not readable on mac: /data0/ds4v41-unsloth-ud-iq1s/UD-IQ1_S/DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00001-of-00005.gguf"
+ },
+ "baseline_loaded": {
+  "checkpoint": "/data0/ds4v41-unsloth-ud-iq1s/UD-IQ1_S/DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00001-of-00005.gguf",
+  "revision": "deepseek/deepseek-v4.1-flash-1017",
+  "framework": "llama.cpp",
+  "quant": "UD-IQ1_S",
+  "fingerprint": null,
+  "fingerprint_basis": "path not readable on mac: /data0/ds4v41-unsloth-ud-iq1s/UD-IQ1_S/DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00001-of-00005.gguf"
+ },
+ "run_host": "910b",
+ "policy_asserted": "deepseek/deepseek-v4.1-flash-1017",
+ "ratio": 0.1265,
+ "text_matched": false,
+ "pass": false,
+ "shape_matched": true,
+ "rule": "pass iff the arms DECODE THE SAME TEXT and rspto tokens/s >= torch-ascend tokens/s on the same shape",
+ "utc": "2026-12-13T20:12:15Z"
+}

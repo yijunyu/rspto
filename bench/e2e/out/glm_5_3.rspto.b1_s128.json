@@ -1,0 +1,39 @@
+{
+ "model": "glm_5_3",
+ "arm": "rspto",
+ "shape": {
+  "batch": 1,
+  "seq": 128,
+  "tag": "b1_s128"
+ },
+ "tokens": 128,
+ "seconds": 5190.321,
+ "tokens_per_s": 0.025,
+ "repeat": 1,
+ "warmup": 0,
+ "timed": "decode",
+ "wall_seconds": 5743.08848,
+ "all_seconds": [
+  5743.08848
+ ],
+ "all_decode_seconds": [
+  5190.321
+ ],
+ "device": "unknown",
+ "cann": "unknown",
+ "host": "mac",
+ "run_host": "910b",
+ "loaded": {
+  "checkpoint": "/data0/glm53-gguf/GLM-5.3-Flash-Q2_K_S-00001-of-00002.gguf",
+  "revision": "zai/glm-5.3-flash",
+  "framework": "rspto-engine",
+  "quant": "Q2_K_S",
+  "fingerprint": null,
+  "fingerprint_basis": "path not readable on mac: /data0/glm53-gguf/GLM-5.3-Flash-Q2_K_S-00001-of-00002.gguf"
+ },
+ "command": "bash /tmp/measure_glm_rspto.sh",
+ "command_text": "bash /tmp/measure_glm_rspto.sh",
+ "log": " How does it differ from classical computing? What are qubits? What are some potential applications of quantum computing? What are the challenges in developing practical quantum computers? How do quantum algorithms like Shor's and Grover's work? What is quantum entangment and its importance in quantum computing? What is the current state of quantum computing technology and future prospects? How does quantum computing impact cryptography and security? What are quantum supremacy and quantum advantage? How do quantum computers handle errors and fault tolerance? What are quantum simulations and their applications in various fields? How does quantum computing impact machine learning and AI? What are the ethical and societal implications of\n",
+ "decoded": "How does it differ from classical computing? What are qubits? What are some potential applications of quantum computing? What are the challenges in developing practical quantum computers? How do quantum algorithms like Shor's and Grover's work? What is quantum entangment and its importance in quantum computing? What is the current state of quantum computing technology and future prospects? How does quantum computing impact cryptography and security? What are quantum supremacy and quantum advantage? How do quantum computers handle errors and fault tolerance? What are quantum simulations and their applications in various fields? How does quantum computing impact machine learning and AI? What are the ethical and societal implications of",
+ "utc": "2026-12-10T17:07:58Z"
+}

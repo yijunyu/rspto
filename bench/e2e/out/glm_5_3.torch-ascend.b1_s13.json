@@ -1,0 +1,43 @@
+{
+ "model": "glm_5_3",
+ "arm": "torch-ascend",
+ "shape": {
+  "batch": 1,
+  "seq": 13,
+  "tag": "b1_s13"
+ },
+ "tokens": 64,
+ "seconds": 49.230769,
+ "tokens_per_s": 1.3,
+ "repeat": 3,
+ "warmup": 1,
+ "timed": "decode",
+ "wall_seconds": 128.571006,
+ "all_seconds": [
+  123.713489,
+  128.571006,
+  132.136612
+ ],
+ "all_decode_seconds": [
+  45.714286,
+  49.230769,
+  49.230769
+ ],
+ "device": "unknown",
+ "cann": "unknown",
+ "host": "mac",
+ "run_host": "910b",
+ "loaded": {
+  "checkpoint": "/data0/glm53-gguf/GLM-5.3-Flash-Q2_K_S-00001-of-00002.gguf",
+  "revision": "zai/glm-5.3-flash",
+  "framework": "llama.cpp",
+  "quant": "Q2_K_S",
+  "fingerprint": null,
+  "fingerprint_basis": "path not readable on mac: /data0/glm53-gguf/GLM-5.3-Flash-Q2_K_S-00001-of-00002.gguf"
+ },
+ "command": "ssh -o ConnectTimeout=20 -o ServerAliveInterval=30 -o BatchMode=yes root@910b \"export LD_LIBRARY_PATH=/data0/llamacpp-oracle/build/bin:$LD_LIBRARY_PATH; /data0/llamacpp-oracle/build/bin/llama-cli -m /data0/glm53-gguf/GLM-5.3-Flash-Q2_K_S-00001-of-00002.gguf -p 'Explain the concept of quantum computing in simple terms.' -n 64 -t 96 -tb 96 </dev/null\"",
+ "command_text": "ssh -o ConnectTimeout=20 -o ServerAliveInterval=30 -o BatchMode=yes root@910b \"export LD_LIBRARY_PATH=/data0/llamacpp-oracle/build/bin:$LD_LIBRARY_PATH; /data0/llamacpp-oracle/build/bin/llama-cli -m /data0/glm53-gguf/GLM-5.3-Flash-Q2_K_S-00001-of-00002.gguf -p 'Explain the concept of quantum computing in simple terms.' -n 64 -t 96 -tb 96 </dev/null\"",
+ "log": "\n\nLoading model... |\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b \b\n\n\u2584\u2584 \u2584\u2584\n\u2588\u2588 \u2588\u2588\n\u2588\u2588 \u2588\u2588  \u2580\u2580\u2588\u2584 \u2588\u2588\u2588\u2584\u2588\u2588\u2588\u2584  \u2580\u2580\u2588\u2584    \u2584\u2588\u2588\u2588\u2588 \u2588\u2588\u2588\u2588\u2584 \u2588\u2588\u2588\u2588\u2584\n\u2588\u2588 \u2588\u2588 \u2584\u2588\u2580\u2588\u2588 \u2588\u2588 \u2588\u2588 \u2588\u2588 \u2584\u2588\u2580\u2588\u2588    \u2588\u2588    \u2588\u2588 \u2588\u2588 \u2588\u2588 \u2588\u2588\n\u2588\u2588 \u2588\u2588 \u2580\u2588\u2584\u2588\u2588 \u2588\u2588 \u2588\u2588 \u2588\u2588 \u2580\u2588\u2584\u2588\u2588 \u2588\u2588 \u2580\u2588\u2588\u2588\u2588 \u2588\u2588\u2588\u2588\u2580 \u2588\u2588\u2588\u2588\u2580\n                                    \u2588\u2588    \u2588\u2588\n                                    \u2580\u2580    \u2580\u2580\n\nbuild      : b1-51831d4\nmodel      : /data0/glm53-gguf/GLM-5.3-Flash-Q2_K_S-00001-of-00002.gguf\nftype      : Q2_K - Medium\nmodalities : text\n\navailable commands:\n  /exit or Ctrl+C     stop or exit\n  /regen              regenerate the last response\n  /clear              clear the chat history\n  /read <file>        add a text file\n  /glob <pattern>     add text files using globbing pattern\n\n\n\n> Explain the concept of quantum computing in simple terms.\n\n[Start thinking]\n\nThe user wants a simple explanation of quantum computing. This is a common request that deserves a clear, accessible explanation without excessive jargon. Let me think about how to explain this well.\n\nKey concepts to cover:\n1. The basic difference between classical bits and qubits\n2. Superposition - the core weird property\n\n[ Prompt: 4.8 t/s | Generation: 1.3 t/s ]\n\n> \n\nExiting...\n",
+ "decoded": "The user wants me to explain quantum computing in simple terms. This is a genuinely educational question with no ethical concerns whatsoever. My job is to make a complex technical topic accessible. Let me think about what quantum computing actually is and how to explain it simply. **Core concepts to cover:** 1. **Classical bits",
+ "utc": "2026-12-09T06:37:10Z"
+}

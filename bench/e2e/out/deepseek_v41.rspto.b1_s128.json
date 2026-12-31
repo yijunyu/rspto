@@ -1,0 +1,39 @@
+{
+ "model": "deepseek_v41",
+ "arm": "rspto",
+ "shape": {
+  "batch": 1,
+  "seq": 128,
+  "tag": "b1_s128"
+ },
+ "tokens": 128,
+ "seconds": 595.007,
+ "tokens_per_s": 0.215,
+ "repeat": 1,
+ "warmup": 0,
+ "timed": "decode",
+ "wall_seconds": 837.840453,
+ "all_seconds": [
+  837.840453
+ ],
+ "all_decode_seconds": [
+  595.007
+ ],
+ "device": "unknown",
+ "cann": "unknown",
+ "host": "mac",
+ "run_host": "910b",
+ "loaded": {
+  "checkpoint": "/data0/ds4v41-unsloth-ud-iq1s/UD-IQ1_S/DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00001-of-00005.gguf",
+  "revision": "deepseek/deepseek-v4.1-flash-1017",
+  "framework": "rspto-engine",
+  "quant": "UD-IQ1_S",
+  "fingerprint": null,
+  "fingerprint_basis": "path not readable on mac: /data0/ds4v41-unsloth-ud-iq1s/UD-IQ1_S/DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00001-of-00005.gguf"
+ },
+ "command": "bash /tmp/measure_ds41_rspto.sh",
+ "command_text": "bash /tmp/measure_ds41_rspto.sh",
+ "log": "We need answer. User asks \"short introduction to large language models.\" Need concise. Likely explain LLMs are AI models trained on large text to predict next token, learn patterns, generate/understand text, etc. Need maybe mention not sentient, can be fine-tuned for instruction following, etc. Need answer.</think>Large language models (LLMs) are AI models trained on massive amounts of text to learn patterns in language. They are built on transformer architecture. They learn by predicting next word/token. Should mention trained on large text, learn patterns, generate text, can answer questions, write code, summarize, translate.\n",
+ "decoded": "We need answer. User asks \"short introduction to large language models.\" Need concise. Likely explain LLMs are AI models trained on large text to predict next token, learn patterns, generate/understand text, etc. Need maybe mention not sentient, can be fine-tuned for instruction following, etc. Need answer.</think>Large language models (LLMs) are AI models trained on massive amounts of text to learn patterns in language. They are built on transformer architecture. They learn by predicting next word/token. Should mention trained on large text, learn patterns, generate text, can answer questions, write code, summarize, translate.",
+ "utc": "2026-12-10T18:47:28Z"
+}

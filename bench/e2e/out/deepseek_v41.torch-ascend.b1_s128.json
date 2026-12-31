@@ -1,0 +1,39 @@
+{
+ "model": "deepseek_v41",
+ "arm": "torch-ascend",
+ "shape": {
+  "batch": 1,
+  "seq": 128,
+  "tag": "b1_s128"
+ },
+ "tokens": 128,
+ "seconds": 75.294118,
+ "tokens_per_s": 1.7,
+ "repeat": 1,
+ "warmup": 0,
+ "timed": "decode",
+ "wall_seconds": 150.250498,
+ "all_seconds": [
+  150.250498
+ ],
+ "all_decode_seconds": [
+  75.294118
+ ],
+ "device": "unknown",
+ "cann": "unknown",
+ "host": "mac",
+ "run_host": "910b",
+ "loaded": {
+  "checkpoint": "/data0/ds4v41-unsloth-ud-iq1s/UD-IQ1_S/DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00001-of-00005.gguf",
+  "revision": "deepseek/deepseek-v4.1-flash-1017",
+  "framework": "llama.cpp",
+  "quant": "UD-IQ1_S",
+  "fingerprint": null,
+  "fingerprint_basis": "path not readable on mac: /data0/ds4v41-unsloth-ud-iq1s/UD-IQ1_S/DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00001-of-00005.gguf"
+ },
+ "command": "bash /tmp/measure_ds41_base.sh",
+ "command_text": "bash /tmp/measure_ds41_base.sh",
+ "log": "\n\nLoading model... |\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b-\b\\\b|\b/\b \b\n\n\u2584\u2584 \u2584\u2584\n\u2588\u2588 \u2588\u2588\n\u2588\u2588 \u2588\u2588  \u2580\u2580\u2588\u2584 \u2588\u2588\u2588\u2584\u2588\u2588\u2588\u2584  \u2580\u2580\u2588\u2584    \u2584\u2588\u2588\u2588\u2588 \u2588\u2588\u2588\u2588\u2584 \u2588\u2588\u2588\u2588\u2584\n\u2588\u2588 \u2588\u2588 \u2584\u2588\u2580\u2588\u2588 \u2588\u2588 \u2588\u2588 \u2588\u2588 \u2584\u2588\u2580\u2588\u2588    \u2588\u2588    \u2588\u2588 \u2588\u2588 \u2588\u2588 \u2588\u2588\n\u2588\u2588 \u2588\u2588 \u2580\u2588\u2584\u2588\u2588 \u2588\u2588 \u2588\u2588 \u2588\u2588 \u2580\u2588\u2584\u2588\u2588 \u2588\u2588 \u2580\u2588\u2588\u2588\u2588 \u2588\u2588\u2588\u2588\u2580 \u2588\u2588\u2588\u2588\u2580\n                                    \u2588\u2588    \u2588\u2588\n                                    \u2580\u2580    \u2580\u2580\n\nbuild      : b1-51831d4\nmodel      : /data0/ds4v41-unsloth-ud-iq1s/UD-IQ1_S/DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00001-of-00005.gguf\nftype      : Q8_0\nmodalities : text\n\navailable commands:\n  /exit or Ctrl+C     stop or exit\n  /regen              regenerate the last response\n  /clear              clear the chat history\n  /read <file>        add a text file\n  /glob <pattern>     add text files using globbing pattern\n\n\n\n> Give me a short introduction to large language models.\n\n[Start thinking]\n\nThe user wants a short introduction to large language models. I should keep it concise but informative. Let me structure it well: definition, how they work, training, capabilities, limitations, examples. Keep it short as requested.\n[End thinking]\n\n# Large Language Models (LLMs): A Short Introduction\n\n**What they are:** Large language models are AI systems trained on vast amounts of text to understand and generate human language. They're built on deep neural networks\u2014typically transformer architectures\u2014with billions of parameters.\n\n**How they work:** LLMs learn statistical patterns from their training data, predicting the most likely next word (token) given the context. Through\n\n[ Prompt: 3.5 t/s | Generation: 1.7 t/s ]\n\n\nExiting...\n",
+ "decoded": "The user wants a short introduction to large language models. I should keep it concise but informative. Let me structure it well: definition, how they work, training, capabilities, limitations, examples. Keep it short as requested.\n[End thinking]\n\n# Large Language Models (LLMs): A Short Introduction\n\n**What they are:** Large language models are AI systems trained on vast amounts of text to understand and generate human language. They're built on deep neural networks\u2014typically transformer architectures\u2014with billions of parameters.\n\n**How they work:** LLMs learn statistical patterns from their training data, predicting the most likely next word (token) given the context. Through\n",
+ "utc": "2026-12-10T18:33:27Z"
+}

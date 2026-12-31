@@ -1,0 +1,36 @@
+{
+ "model": "kimi_k3",
+ "shape_tag": "b1_s128",
+ "shape": {
+  "batch": 1,
+  "seq": 128,
+  "tag": "b1_s128"
+ },
+ "rspto_tokens_per_s": 0.003,
+ "baseline_tokens_per_s": 0.4,
+ "baseline_arm": "torch-ascend",
+ "rspto_loaded": {
+  "checkpoint": "/data0/kimi-k3-gguf/Kimi-K3-IQ1_S-00001-of-00094.gguf",
+  "revision": "moonshot/kimi-k3",
+  "framework": "rspto-engine",
+  "quant": "IQ1_S",
+  "fingerprint": null,
+  "fingerprint_basis": "path not readable on mac: /data0/kimi-k3-gguf/Kimi-K3-IQ1_S-00001-of-00094.gguf"
+ },
+ "baseline_loaded": {
+  "checkpoint": "/data0/kimi-k3-gguf/Kimi-K3-IQ1_S-00001-of-00094.gguf",
+  "revision": "moonshot/kimi-k3",
+  "framework": "llama.cpp",
+  "quant": "IQ1_S",
+  "fingerprint": null,
+  "fingerprint_basis": "path not readable on mac: /data0/kimi-k3-gguf/Kimi-K3-IQ1_S-00001-of-00094.gguf"
+ },
+ "run_host": "910b",
+ "policy_asserted": "moonshot/kimi-k3",
+ "ratio": 0.0075,
+ "text_matched": false,
+ "pass": false,
+ "shape_matched": true,
+ "rule": "pass iff the arms DECODE THE SAME TEXT and rspto tokens/s >= torch-ascend tokens/s on the same shape",
+ "utc": "2026-12-13T20:12:15Z"
+}

@@ -1,0 +1,42 @@
+# Pre-commit hooks for RsPTO.
+#
+# CI runs `pre-commit run --all-files`, so registering a lint here is what puts
+# it in the pipeline -- a lint script that nothing invokes is not a gate.
+
+repos:
+
+    - repo: local
+      hooks:
+        - id: check-no-foreign-targets
+          name: check-no-foreign-targets
+          entry: python tests/lint/check_no_foreign_targets.py
+          language: python
+          language_version: python3
+          pass_filenames: false
+
+        - id: check-english-only
+          name: check-english-only
+          entry: python lint/check_english_only.py
+          language: python
+          language_version: python3
+          pass_filenames: false
+
+    - repo: https://github.com/pre-commit/pre-commit-hooks
+      rev: v4.6.0
+      hooks:
+        - id: check-added-large-files
+        - id: check-yaml
+        - id: check-json
+        # The whitespace hooks must not touch RECORDED ARTEFACTS. `bench/`
+        # holds emitted kernels whose bytes are pinned by sha256 in
+        # `bench/engine/manifest.json`, and `receipts/` holds captured device
+        # output. Rewriting either silently invalidates a hash a measurement
+        # was recorded against -- which is exactly what happened the first time
+        # these hooks were run over the whole tree: two tests in
+        # `model_corpora_ascendc_matches_its_emitter` failed because five
+        # manifest rows no longer hashed the file they named. Reading hooks
+        # (check-json, check-added-large-files) still cover these paths.
+        - id: end-of-file-fixer
+          exclude: ^(bench/|tools/direct-invoke/receipts/)
+        - id: trailing-whitespace
+          exclude: ^(bench/|tools/direct-invoke/receipts/)

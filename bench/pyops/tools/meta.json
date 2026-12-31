@@ -1,0 +1,3864 @@
+[
+ {
+  "file": "argmax_v41_8x129280.pto",
+  "entry": "bm_argmax_8_129280",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8,
+     129280
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "INT32",
+    "pto_dtype": "i32",
+    "shape": [
+     8,
+     1
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 8
+ },
+ {
+  "file": "argmax_v41_8x131072_pad.pto",
+  "entry": "bm_argmax_8_131072",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8,
+     131072
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "INT32",
+    "pto_dtype": "i32",
+    "shape": [
+     8,
+     1
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 8
+ },
+ {
+  "file": "attention_decode_v41_1x512.pto",
+  "entry": "v41_attn_decode",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     512
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8,
+     512
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     8
+    ],
+    "out": false
+   },
+   {
+    "index": 3,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     512,
+     1
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "embedding_v41_129280x5120.pto",
+  "entry": "v41_embedding_5120",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     5120
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     8
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     5120
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "gemm_f16_lmhead_v41_16x5120x12928.pto",
+  "entry": "bm_gemm_f16_16_5120_12928_aic",
+  "core_type": "mixed",
+  "halves": {
+   "aic": "bm_gemm_f16_16_5120_12928_aic",
+   "aiv": "bm_gemm_f16_16_5120_12928_aiv"
+  },
+  "pipe_arg": 3,
+  "slot_stride": 1024,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP16",
+    "pto_dtype": "f16",
+    "shape": [
+     16,
+     5120
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP16",
+    "pto_dtype": "f16",
+    "shape": [
+     5120,
+     12928
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP16",
+    "pto_dtype": "f16",
+    "shape": [
+     16,
+     12928
+    ],
+    "out": true
+   },
+   {
+    "index": 3,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     24,
+     1024
+    ],
+    "out": true,
+    "pipe_buffer": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "gemm_f16_lmhead_v41_16x5120x16160.pto",
+  "entry": "bm_gemm_f16_16_5120_16160_aic",
+  "core_type": "mixed",
+  "halves": {
+   "aic": "bm_gemm_f16_16_5120_16160_aic",
+   "aiv": "bm_gemm_f16_16_5120_16160_aiv"
+  },
+  "pipe_arg": 3,
+  "slot_stride": 512,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP16",
+    "pto_dtype": "f16",
+    "shape": [
+     16,
+     5120
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP16",
+    "pto_dtype": "f16",
+    "shape": [
+     5120,
+     16160
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP16",
+    "pto_dtype": "f16",
+    "shape": [
+     16,
+     16160
+    ],
+    "out": true
+   },
+   {
+    "index": 3,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     24,
+     512
+    ],
+    "out": true,
+    "pipe_buffer": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "gemm_i8_v41_16x5120x2304.pto",
+  "entry": "bm_gemm_i8_16_5120_2304_aic",
+  "core_type": "mixed",
+  "halves": {
+   "aic": "bm_gemm_i8_16_5120_2304_aic",
+   "aiv": "bm_gemm_i8_16_5120_2304_aiv"
+  },
+  "pipe_arg": 4,
+  "slot_stride": 4096,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "INT8",
+    "pto_dtype": "i8",
+    "shape": [
+     16,
+     5120
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "INT8",
+    "pto_dtype": "i8",
+    "shape": [
+     5120,
+     2304
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP16",
+    "pto_dtype": "f16",
+    "shape": [
+     16,
+     2304
+    ],
+    "out": true
+   },
+   {
+    "index": 3,
+    "dtype": "UINT64",
+    "pto_dtype": "ui64",
+    "shape": [
+     1,
+     2304
+    ],
+    "out": false
+   },
+   {
+    "index": 4,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     24,
+     4096
+    ],
+    "out": true,
+    "pipe_buffer": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "gemm_i8_v41_1x5120x2304.pto",
+  "entry": "bm_gemm_i8_1_5120_2304_aic",
+  "core_type": "mixed",
+  "halves": {
+   "aic": "bm_gemm_i8_1_5120_2304_aic",
+   "aiv": "bm_gemm_i8_1_5120_2304_aiv"
+  },
+  "pipe_arg": 4,
+  "slot_stride": 4096,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "INT8",
+    "pto_dtype": "i8",
+    "shape": [
+     1,
+     5120
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "INT8",
+    "pto_dtype": "i8",
+    "shape": [
+     5120,
+     2304
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP16",
+    "pto_dtype": "f16",
+    "shape": [
+     1,
+     2304
+    ],
+    "out": true
+   },
+   {
+    "index": 3,
+    "dtype": "UINT64",
+    "pto_dtype": "ui64",
+    "shape": [
+     1,
+     2304
+    ],
+    "out": false
+   },
+   {
+    "index": 4,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     24,
+     4096
+    ],
+    "out": true,
+    "pipe_buffer": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "mx4pk_v41_5120x2304.pto",
+  "entry": "bm_mx4pk_5120_2304",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "INT8",
+    "pto_dtype": "i8",
+    "shape": [
+     184320,
+     32
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     2304,
+     160
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     160,
+     32
+    ],
+    "out": false
+   },
+   {
+    "index": 3,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     2304
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "quant_i8_v41_8x5120.pto",
+  "entry": "bm_quant_i8_8_5120",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8,
+     5120
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "INT8",
+    "pto_dtype": "i8",
+    "shape": [
+     8,
+     5120
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "residual_add_v41_1x5120.pto",
+  "entry": "v41_residual_add",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     5120
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     5120
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     5120
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "rmsnorm_v41_1x5120_decode.pto",
+  "entry": "bm_rmsnorm_1_5120",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     5120
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     5120
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "rmsnorm_v41_8x1280_quarter.pto",
+  "entry": "bm_rmsnorm_8_1280",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8,
+     1280
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8,
+     1280
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "rmsnorm_v41_8x5120.pto",
+  "entry": "bm_rmsnorm_8_5120",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8,
+     5120
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8,
+     5120
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 40
+ },
+ {
+  "file": "rope_v41_8x64.pto",
+  "entry": "bm_rope_8_64",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8,
+     64
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8,
+     64
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "rope_v41_halves_8x64.pto",
+  "entry": "v41_rope_halves_8x64",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8,
+     64
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8,
+     32
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8,
+     32
+    ],
+    "out": false
+   },
+   {
+    "index": 3,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8,
+     64
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 2
+ },
+ {
+  "file": "swiglu_v41_1x2304.pto",
+  "entry": "bm_swiglu_1_2304",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     2304
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     2304
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     2304
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "topk_v41_1x384_k6.pto",
+  "entry": "bm_topk_384_6",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     384
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     6
+    ],
+    "out": true
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": null,
+    "out": false
+   }
+  ],
+  "n_stores": 1,
+  "problems": [
+   "no shape for arg(s) [2]"
+  ]
+ },
+ {
+  "file": "rmsnorm_engine_1x1024.pto",
+  "entry": "engine_rmsnorm_1_1024",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     1024
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     1024
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "rmsnorm_engine_1x512.pto",
+  "entry": "engine_rmsnorm_1_512",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     512
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     512
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "argmax_glm53_1x154880.pto",
+  "entry": "glm53_argmax_154880",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     154880
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "INT32",
+    "pto_dtype": "i32",
+    "shape": [
+     1,
+     1
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "attention_decode_glm53_1x256.pto",
+  "entry": "glm53_attn_decode_256",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     256
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     2048,
+     256
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     2048,
+     256
+    ],
+    "out": false
+   },
+   {
+    "index": 3,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     256
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "dense_gate_up_silu_glm53_1x12288.pto",
+  "entry": "glm53_dense_swiglu",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     12288
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     12288
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     12288
+    ],
+    "out": false
+   },
+   {
+    "index": 3,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     12288
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "embedding_glm53_154880x4096.pto",
+  "entry": "glm53_embedding_4096",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     4096
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     8
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     4096
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "kda_conv_glm53_1x8192_k4.pto",
+  "entry": "glm53_kda_conv_8192",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     8192
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     8192
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     8192
+    ],
+    "out": false
+   },
+   {
+    "index": 3,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     8192
+    ],
+    "out": false
+   },
+   {
+    "index": 4,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     8192
+    ],
+    "out": false
+   },
+   {
+    "index": 5,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     8192
+    ],
+    "out": false
+   },
+   {
+    "index": 6,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     8192
+    ],
+    "out": false
+   },
+   {
+    "index": 7,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     8192
+    ],
+    "out": false
+   },
+   {
+    "index": 8,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     8192
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "kda_delta_glm53_1x128.pto",
+  "entry": "glm53_kda_delta_128",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     128
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     128
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     128
+    ],
+    "out": false
+   },
+   {
+    "index": 3,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     128
+    ],
+    "out": false
+   },
+   {
+    "index": 4,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     128
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "kda_f_a_glm53_1x128_k4096.pto",
+  "entry": "glm53_kda_f_a",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     4096
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "INT8",
+    "pto_dtype": "si8",
+    "shape": [
+     128,
+     4096
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     128,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 3,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     128,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 4,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     128
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "kda_f_b_glm53_1x8192_k128.pto",
+  "entry": "glm53_kda_f_b",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     128
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "INT8",
+    "pto_dtype": "si8",
+    "shape": [
+     8192,
+     128
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8192,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 3,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8192,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 4,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     8192
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "kda_g_a_glm53_1x128_k4096.pto",
+  "entry": "glm53_kda_g_a",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     4096
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "INT8",
+    "pto_dtype": "si8",
+    "shape": [
+     128,
+     4096
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     128,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 3,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     128,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 4,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     128
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "kda_g_b_glm53_1x8192_k128.pto",
+  "entry": "glm53_kda_g_b",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     128
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "INT8",
+    "pto_dtype": "si8",
+    "shape": [
+     8192,
+     128
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8192,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 3,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8192,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 4,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     8192
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "kda_k_glm53_1x8192_k4096.pto",
+  "entry": "glm53_kda_k",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     4096
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "INT8",
+    "pto_dtype": "si8",
+    "shape": [
+     8192,
+     4096
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8192,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 3,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8192,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 4,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     8192
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "kda_q_glm53_1x8192_k4096.pto",
+  "entry": "glm53_kda_q",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     4096
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "INT8",
+    "pto_dtype": "si8",
+    "shape": [
+     8192,
+     4096
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8192,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 3,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8192,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 4,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     8192
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "kda_v_glm53_1x8192_k4096.pto",
+  "entry": "glm53_kda_v",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     4096
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "INT8",
+    "pto_dtype": "si8",
+    "shape": [
+     8192,
+     4096
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8192,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 3,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8192,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 4,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     8192
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "lm_head_glm53_1x154880.pto",
+  "entry": "glm53_lm_head_154880",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     154880
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     154880
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     1
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "proj_dense_down_glm53_1x4096.pto",
+  "entry": "glm53_proj_dense_down",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     4096
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     4096
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     1
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "proj_kv_a_mqa_glm53_1x512.pto",
+  "entry": "glm53_proj_kv_a_mqa",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     4096
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "INT8",
+    "pto_dtype": "si8",
+    "shape": [
+     512,
+     4096
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     512,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 3,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     512,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 4,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     512
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "proj_kv_b_glm53_1x28672.pto",
+  "entry": "glm53_proj_kv_b",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     28672
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     28672
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     1
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "proj_output_glm53_1x4096.pto",
+  "entry": "glm53_proj_output",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     4096
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "INT8",
+    "pto_dtype": "si8",
+    "shape": [
+     4096,
+     4096
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     4096,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 3,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     4096,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 4,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     4096
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "proj_q_a_glm53_1x1536.pto",
+  "entry": "glm53_proj_q_a",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     4096
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "INT8",
+    "pto_dtype": "si8",
+    "shape": [
+     1536,
+     4096
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1536,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 3,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1536,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 4,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     1536
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "proj_q_b_glm53_1x16384.pto",
+  "entry": "glm53_proj_q_b",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     16384
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     16384
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     1
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "proj_shexp_down_glm53_1x4096.pto",
+  "entry": "glm53_proj_shexp_down",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     4096
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "INT8",
+    "pto_dtype": "si8",
+    "shape": [
+     4096,
+     4096
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     4096,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 3,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     4096,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 4,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     4096
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "residual_add_glm53_1x4096.pto",
+  "entry": "glm53_residual_add",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     4096
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     4096
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     4096
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "rmsnorm_glm53_1x4096.pto",
+  "entry": "glm53_rmsnorm_1_4096",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     4096
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     4096
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "routed_down_glm53_1x2048.pto",
+  "entry": "glm53_routed_down_2048",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     2048
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     2048
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     1
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "routed_gate_up_glm53_8x2048.pto",
+  "entry": "glm53_routed_gate_up_2048",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8,
+     2048
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8,
+     2048
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8,
+     2048
+    ],
+    "out": false
+   },
+   {
+    "index": 3,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8,
+     2048
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "router_topk_glm53_1x288_k8.pto",
+  "entry": "glm53_router_288_8",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     288
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     8
+    ],
+    "out": true
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": null,
+    "out": false
+   }
+  ],
+  "n_stores": 1,
+  "problems": [
+   "no shape for arg(s) [2]"
+  ]
+ },
+ {
+  "file": "shexp_gate_up_silu_glm53_1x2048.pto",
+  "entry": "glm53_shexp_swiglu",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     2048
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     2048
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     2048
+    ],
+    "out": false
+   },
+   {
+    "index": 3,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     2048
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "argmax_k3_1x163840.pto",
+  "entry": "k3_argmax_163840",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     163840
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "INT32",
+    "pto_dtype": "i32",
+    "shape": [
+     1,
+     1
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "attention_decode_k3_1x128.pto",
+  "entry": "k3_attn_decode_128",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     128
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": null,
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": null,
+    "out": false
+   },
+   {
+    "index": 3,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     8
+    ],
+    "out": false
+   },
+   {
+    "index": 4,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     128
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1,
+  "dynamic_args": [
+   1,
+   2
+  ],
+  "problems": [
+   "arg(s) [1, 2] have a RUN-TIME extent (read via pto.tgetval, not a constant), so a static pl.Tensor annotation cannot express them"
+  ]
+ },
+ {
+  "file": "dense_ffn_down_k3_1x7168.pto",
+  "entry": "k3_dense_down",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     7168
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     7168
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     1
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "dense_gate_up_situ_k3_1x33792.pto",
+  "entry": "k3_dense_situ",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     33792
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     33792
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     33792
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "embedding_k3_163840x7168.pto",
+  "entry": "k3_embedding_7168",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     7168
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     8
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     7168
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "kda_conv_k3_1x7168_k4.pto",
+  "entry": "k3_kda_conv_7168",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     7168
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     7168
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     7168
+    ],
+    "out": false
+   },
+   {
+    "index": 3,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     7168
+    ],
+    "out": false
+   },
+   {
+    "index": 4,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     7168
+    ],
+    "out": false
+   },
+   {
+    "index": 5,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     7168
+    ],
+    "out": false
+   },
+   {
+    "index": 6,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     7168
+    ],
+    "out": false
+   },
+   {
+    "index": 7,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     7168
+    ],
+    "out": false
+   },
+   {
+    "index": 8,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     7168
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "kda_delta_k3_1x128.pto",
+  "entry": "k3_kda_delta_128",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     128
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     128
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     128
+    ],
+    "out": false
+   },
+   {
+    "index": 3,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     128
+    ],
+    "out": false
+   },
+   {
+    "index": 4,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     128
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "kda_f_a_k3_1x128_k7168.pto",
+  "entry": "k3_kda_f_a",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     7168
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "INT8",
+    "pto_dtype": "si8",
+    "shape": [
+     128,
+     7168
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     128,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 3,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     128,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 4,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     128
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "kda_f_b_k3_1x8192_k128.pto",
+  "entry": "k3_kda_f_b",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     128
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "INT8",
+    "pto_dtype": "si8",
+    "shape": [
+     8192,
+     128
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8192,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 3,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8192,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 4,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     8192
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "kda_g_a_k3_1x128_k7168.pto",
+  "entry": "k3_kda_g_a",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     7168
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "INT8",
+    "pto_dtype": "si8",
+    "shape": [
+     128,
+     7168
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     128,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 3,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     128,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 4,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     128
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "kda_g_b_k3_1x8192_k128.pto",
+  "entry": "k3_kda_g_b",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     128
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "INT8",
+    "pto_dtype": "si8",
+    "shape": [
+     8192,
+     128
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8192,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 3,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8192,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 4,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     8192
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "kda_k_k3_1x8192_k7168.pto",
+  "entry": "k3_kda_k",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     7168
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "INT8",
+    "pto_dtype": "si8",
+    "shape": [
+     8192,
+     7168
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8192,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 3,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8192,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 4,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     8192
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "kda_q_k3_1x8192_k7168.pto",
+  "entry": "k3_kda_q",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     7168
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "INT8",
+    "pto_dtype": "si8",
+    "shape": [
+     8192,
+     7168
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8192,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 3,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8192,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 4,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     8192
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "kda_v_k3_1x8192_k7168.pto",
+  "entry": "k3_kda_v",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     7168
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "INT8",
+    "pto_dtype": "si8",
+    "shape": [
+     8192,
+     7168
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8192,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 3,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     8192,
+     1
+    ],
+    "out": false
+   },
+   {
+    "index": 4,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     8192
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "lm_head_k3_1x163840.pto",
+  "entry": "k3_lm_head_163840",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     163840
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     163840
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     1
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "proj_kv_a_mqa_k3_1x512.pto",
+  "entry": "k3_proj_kv_a_mqa",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     512
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     512
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     1
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "proj_kv_b_k3_1x24576.pto",
+  "entry": "k3_proj_kv_b",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     24576
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     24576
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     1
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "proj_output_k3_1x7168.pto",
+  "entry": "k3_proj_output",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     7168
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     7168
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     1
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "proj_q_a_k3_1x1536.pto",
+  "entry": "k3_proj_q_a",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     1536
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     1536
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     1
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "proj_q_b_k3_1x18432.pto",
+  "entry": "k3_proj_q_b",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     18432
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     18432
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     1
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "residual_add_k3_1x7168.pto",
+  "entry": "k3_residual_add",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     7168
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     7168
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     7168
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "rmsnorm_k3_1x7168.pto",
+  "entry": "k3_rmsnorm_1_7168",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     7168
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     7168
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "rope_k3_1x64.pto",
+  "entry": "k3_rope_64",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     2,
+     32
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     32
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     32
+    ],
+    "out": false
+   },
+   {
+    "index": 3,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     2,
+     32
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 2
+ },
+ {
+  "file": "routed_ffn_down_k3_1x7168.pto",
+  "entry": "k3_routed_down",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     7168
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     7168
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     1
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "routed_gate_up_situ_k3_1x3072.pto",
+  "entry": "k3_routed_situ",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     3072
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     3072
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     3072
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "router_sigmoid_topk_k3_1x896_k16.pto",
+  "entry": "k3_router_896_16",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     896
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     16
+    ],
+    "out": true
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": null,
+    "out": false
+   }
+  ],
+  "n_stores": 1,
+  "problems": [
+   "no shape for arg(s) [2]"
+  ]
+ },
+ {
+  "file": "shexp_ffn_down_k3_1x7168.pto",
+  "entry": "k3_shexp_down",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     7168
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     7168
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     1
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "shexp_gate_up_situ_k3_1x3072.pto",
+  "entry": "k3_shexp_situ",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [
+   {
+    "index": 0,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     3072
+    ],
+    "out": false
+   },
+   {
+    "index": 1,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     3072
+    ],
+    "out": false
+   },
+   {
+    "index": 2,
+    "dtype": "FP32",
+    "pto_dtype": "f32",
+    "shape": [
+     1,
+     3072
+    ],
+    "out": true
+   }
+  ],
+  "n_stores": 1
+ },
+ {
+  "file": "attn_gqa.pto",
+  "entry": "attn_gqa",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [],
+  "n_stores": 1,
+  "problems": [
+   "1 store(s) not traced to an arg: ['pto27']",
+   "no store traced to any arg"
+  ]
+ },
+ {
+  "file": "down_proj.pto",
+  "entry": "down_proj",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [],
+  "n_stores": 1,
+  "problems": [
+   "1 store(s) not traced to an arg: ['pto10']",
+   "no store traced to any arg"
+  ]
+ },
+ {
+  "file": "gate_up_silu.pto",
+  "entry": "gate_up_silu",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [],
+  "n_stores": 1,
+  "problems": [
+   "1 store(s) not traced to an arg: ['pto19']",
+   "no store traced to any arg"
+  ]
+ },
+ {
+  "file": "k_proj.pto",
+  "entry": "k_proj",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [],
+  "n_stores": 1,
+  "problems": [
+   "1 store(s) not traced to an arg: ['pto10']",
+   "no store traced to any arg"
+  ]
+ },
+ {
+  "file": "matmul.pto",
+  "entry": "matmul",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [],
+  "n_stores": 1,
+  "problems": [
+   "1 store(s) not traced to an arg: ['pto12']",
+   "no store traced to any arg"
+  ]
+ },
+ {
+  "file": "o_proj.pto",
+  "entry": "o_proj",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [],
+  "n_stores": 1,
+  "problems": [
+   "1 store(s) not traced to an arg: ['pto10']",
+   "no store traced to any arg"
+  ]
+ },
+ {
+  "file": "q_proj.pto",
+  "entry": "q_proj",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [],
+  "n_stores": 1,
+  "problems": [
+   "1 store(s) not traced to an arg: ['pto10']",
+   "no store traced to any arg"
+  ]
+ },
+ {
+  "file": "residual_add.pto",
+  "entry": "residual_add",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [],
+  "n_stores": 1,
+  "problems": [
+   "1 store(s) not traced to an arg: ['pto8']",
+   "no store traced to any arg"
+  ]
+ },
+ {
+  "file": "rms_norm.pto",
+  "entry": "rms_norm",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [],
+  "n_stores": 1,
+  "problems": [
+   "1 store(s) not traced to an arg: ['pto17']",
+   "no store traced to any arg"
+  ]
+ },
+ {
+  "file": "rope.pto",
+  "entry": "rope",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [],
+  "n_stores": 1,
+  "problems": [
+   "1 store(s) not traced to an arg: ['pto126']",
+   "no store traced to any arg"
+  ]
+ },
+ {
+  "file": "v_proj.pto",
+  "entry": "v_proj",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [],
+  "n_stores": 1,
+  "problems": [
+   "1 store(s) not traced to an arg: ['pto10']",
+   "no store traced to any arg"
+  ]
+ },
+ {
+  "file": "vec_add.pto",
+  "entry": "vec_add",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [],
+  "n_stores": 1,
+  "problems": [
+   "1 store(s) not traced to an arg: ['pto8']",
+   "no store traced to any arg"
+  ]
+ },
+ {
+  "file": "vec_exp.pto",
+  "entry": "vec_exp",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [],
+  "n_stores": 1,
+  "problems": [
+   "1 store(s) not traced to an arg: ['pto5']",
+   "no store traced to any arg"
+  ]
+ },
+ {
+  "file": "vec_mul.pto",
+  "entry": "vec_mul",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [],
+  "n_stores": 1,
+  "problems": [
+   "1 store(s) not traced to an arg: ['pto8']",
+   "no store traced to any arg"
+  ]
+ },
+ {
+  "file": "vec_sub.pto",
+  "entry": "vec_sub",
+  "core_type": "aiv",
+  "halves": null,
+  "pipe_arg": null,
+  "slot_stride": null,
+  "args": [],
+  "n_stores": 1,
+  "problems": [
+   "1 store(s) not traced to an arg: ['pto8']",
+   "no store traced to any arg"
+  ]
+ }
+]

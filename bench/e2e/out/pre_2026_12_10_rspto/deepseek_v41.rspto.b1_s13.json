@@ -1,0 +1,40 @@
+{
+ "model": "deepseek_v41",
+ "arm": "rspto",
+ "shape": {
+  "batch": 1,
+  "seq": 13,
+  "tag": "b1_s13"
+ },
+ "tokens": 8,
+ "seconds": 68.241,
+ "tokens_per_s": 0.117,
+ "repeat": 3,
+ "warmup": 0,
+ "timed": "decode",
+ "wall_seconds": 245.458585,
+ "all_seconds": [
+  241.666954,
+  245.458585,
+  248.915884
+ ],
+ "all_decode_seconds": [
+  68.136,
+  68.241,
+  68.806
+ ],
+ "device": "unknown",
+ "cann": "unknown",
+ "host": "mac",
+ "loaded": {
+  "checkpoint": "/data0/ds4mx/DeepSeek-V4-Flash-MXFP4-merged.gguf",
+  "revision": "deepseek/deepseek-v4.1-flash-1017",
+  "framework": "rspto-engine",
+  "quant": "UD-IQ1_S",
+  "fingerprint": null,
+  "fingerprint_basis": "path not readable on mac: /data0/ds4mx/DeepSeek-V4-Flash-MXFP4-merged.gguf"
+ },
+ "command": "/private/tmp/claude-502/-Users-yijun-pypto-fork/422a3dea-4b18-4b5c-b8b4-3fb032421caa/scratchpad/ds4_e_arm.sh",
+ "log": " to the \" \" \" \" \" \n",
+ "utc": "2026-12-03T13:26:11Z"
+}

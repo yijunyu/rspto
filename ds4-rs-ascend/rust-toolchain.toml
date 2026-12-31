@@ -1,0 +1,6 @@
+# Stable, as in `rust/`. Nothing here needs a nightly feature: the kernel-side
+# DSL that does is not part of this utility, which drives kernels rather than
+# compiling them.
+[toolchain]
+channel = "1.98"
+components = ["rustfmt", "clippy"]

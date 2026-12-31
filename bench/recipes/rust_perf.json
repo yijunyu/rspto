@@ -1,0 +1,182 @@
+{
+  "_comment": [
+    "Per-operator before/after ledger for tools/recipe_rust_perf.py.",
+    "",
+    "BEFORE = the recipe's hand-written AscendC, built from the corpus and",
+    "called through ops/ascendc/torch_ops_extension. AFTER = the same operator",
+    "emitted by the Rust toolchain, same build, same extension, same inputs.",
+    "",
+    "state is one of: soc_blocked | no_rust_impl | build_failed | refused |",
+    "measured. `no_rust_impl` means NOT ATTEMPTED and is not the same as",
+    "`build_failed`, which means attempted and broken. The reader never",
+    "collapses them.",
+    "",
+    "A `measured` entry carries `cases`, each with `before` and `after` device",
+    "times in microseconds from the same session. A `refused` entry must carry",
+    "a `reason`. The denominator and the SoC split are derived from the corpus",
+    "on every run and cannot be moved from this file."
+  ],
+  "corpus": "https://gitcode.com/cann/cann-recipes-infer",
+  "corpus_sha": "8d0bbec801891d638f5f20e3b118ad612cf63b86",
+  "baseline_taken": "2026-12-31",
+  "baseline_note": "First reading. No operator has a Rust counterpart that reaches a device kernel, so every non-SoC-blocked operator is `no_rust_impl` -- not attempted, not failed. Two toolchain gaps explain the whole column and are recorded in `_toolchain_gaps` below; neither is per-operator, so no amount of per-operator work moves this number until they close.",
+  "_toolchain_gaps": [
+    {
+      "gap": "no Rust -> MLIR front half",
+      "evidence": "`rspto --check` exits 4: 'Rust -> MLIR toolchain: not built into this release'. The shipped forward routes start at tile-dialect MLIR (.tile/.mlir), not at Rust. tile_std, the kernel-side Rust DSL, is excluded from the workspace and needs permanent nightly; the Rust that does exist in-tree is the OUTPUT of the mlir_to_tile_rs LIFT, used for review.",
+      "consequence": "A kernel cannot be authored in Rust and compiled to a device artefact by this toolchain today. 'Rewritten in Rust' is therefore not reachable through the forward path."
+    },
+    {
+      "gap": "no op_host / TilingData emission",
+      "evidence": "pto-to-ascendc emits a direct-launch kernel: an `extern \"C\" __global__ __aicore__` entry plus a `_do` launcher taking blockDim/stream/raw pointers, with fixed SetGlobalBuffer and InitBuffer sizes. A sweep of all Rust sources under crates/ for op_host, TilingData, GET_TILING_DATA, OpDef and REGISTER_OP returns nothing on the emission side.",
+      "consequence": "The emitted artefact cannot be installed as a custom-op package, which is how the BEFORE arm is called. The two arms would differ in launch contract, so the AFTER arm as specified cannot be built. Generating only op_kernel and hand-writing op_host is the obvious path and is untried."
+    }
+  ],
+  "operators": {
+    "avsg_copy": {
+      "state": "no_rust_impl",
+      "cases": [],
+      "reason": null,
+      "at": null
+    },
+    "avsg_match": {
+      "state": "no_rust_impl",
+      "cases": [],
+      "reason": null,
+      "at": null
+    },
+    "dequant_swiglu_clamp_quant": {
+      "state": "no_rust_impl",
+      "cases": [],
+      "reason": null,
+      "at": null
+    },
+    "dsa_install": {
+      "state": "no_rust_impl",
+      "cases": [],
+      "reason": null,
+      "at": null
+    },
+    "dsa_plan": {
+      "state": "no_rust_impl",
+      "cases": [],
+      "reason": null,
+      "at": null
+    },
+    "dsa_serve": {
+      "state": "no_rust_impl",
+      "cases": [],
+      "reason": null,
+      "at": null
+    },
+    "gather_selection_kv_cache": {
+      "state": "no_rust_impl",
+      "cases": [],
+      "reason": null,
+      "at": null
+    },
+    "grouped_situ_mx_quant": {
+      "state": "no_rust_impl",
+      "cases": [],
+      "reason": null,
+      "at": null
+    },
+    "hc_post": {
+      "state": "no_rust_impl",
+      "cases": [],
+      "reason": null,
+      "at": null
+    },
+    "hc_pre": {
+      "state": "no_rust_impl",
+      "cases": [],
+      "reason": null,
+      "at": null
+    },
+    "hc_pre_inv_rms": {
+      "state": "no_rust_impl",
+      "cases": [],
+      "reason": null,
+      "at": null
+    },
+    "hc_pre_sinkhorn": {
+      "state": "no_rust_impl",
+      "cases": [],
+      "reason": null,
+      "at": null
+    },
+    "indexer_compress_epilog": {
+      "state": "no_rust_impl",
+      "cases": [],
+      "reason": null,
+      "at": null
+    },
+    "inplace_partial_rotary_mul": {
+      "state": "no_rust_impl",
+      "cases": [],
+      "reason": null,
+      "at": null
+    },
+    "kv_compress_epilog": {
+      "state": "no_rust_impl",
+      "cases": [],
+      "reason": null,
+      "at": null
+    },
+    "kv_compress_epilog_v2": {
+      "state": "no_rust_impl",
+      "cases": [],
+      "reason": null,
+      "at": null
+    },
+    "moe_gating_top_k_hash": {
+      "state": "no_rust_impl",
+      "cases": [],
+      "reason": null,
+      "at": null
+    },
+    "moe_init_routing_group_quant": {
+      "state": "no_rust_impl",
+      "cases": [],
+      "reason": null,
+      "at": null
+    },
+    "partial_rotary_mul_quant": {
+      "state": "no_rust_impl",
+      "cases": [],
+      "reason": null,
+      "at": null
+    },
+    "rms_norm_dynamic_quant": {
+      "state": "no_rust_impl",
+      "cases": [],
+      "reason": null,
+      "at": null
+    },
+    "scatter_nd_update_asc": {
+      "state": "built_uncalled",
+      "cases": [],
+      "reason": null,
+      "at": null,
+      "note": "Round 1095. The Rust toolchain emits a complete CANN custom-op package for this operator (bench/recipes/rust_ops/scatter_nd_update_rspto.{tile,opspec}); it builds on 910b with rc=0 and zero compiler errors and installs with rc=0, giving 17 kernel dirs = the 16 vendor arms plus this one. Neither arm has been timed, because ops/ascendc/torch_ops_extension has no binding for ScatterNdUpdateRspto, so there is no call path. Adding the binding is the next step. Note also that the cell has no ref-vs-ref control, so even once both arms run this reader must keep refusing to count the result."
+    },
+    "situ_and_mul_sparse": {
+      "state": "no_rust_impl",
+      "cases": [],
+      "reason": null,
+      "at": null
+    },
+    "swiglu_clip_quant": {
+      "state": "no_rust_impl",
+      "cases": [],
+      "reason": null,
+      "at": null
+    },
+    "swiglu_group_quant": {
+      "state": "no_rust_impl",
+      "cases": [],
+      "reason": null,
+      "at": null
+    }
+  }
+}

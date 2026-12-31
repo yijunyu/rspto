@@ -1,0 +1,39 @@
+{
+ "model": "kimi_k3",
+ "arm": "rspto",
+ "shape": {
+  "batch": 1,
+  "seq": 128,
+  "tag": "b1_s128"
+ },
+ "tokens": 128,
+ "seconds": 41646.371,
+ "tokens_per_s": 0.003,
+ "repeat": 1,
+ "warmup": 0,
+ "timed": "decode",
+ "wall_seconds": 52031.95743,
+ "all_seconds": [
+  52031.95743
+ ],
+ "all_decode_seconds": [
+  41646.371
+ ],
+ "device": "unknown",
+ "cann": "unknown",
+ "host": "mac",
+ "run_host": "910b",
+ "loaded": {
+  "checkpoint": "/data0/kimi-k3-gguf/Kimi-K3-IQ1_S-00001-of-00094.gguf",
+  "revision": "moonshot/kimi-k3",
+  "framework": "rspto-engine",
+  "quant": "IQ1_S",
+  "fingerprint": null,
+  "fingerprint_basis": "path not readable on mac: /data0/kimi-k3-gguf/Kimi-K3-IQ1_S-00001-of-00094.gguf"
+ },
+ "command": "bash /tmp/measure_kimi_rspto_npu.sh",
+ "command_text": "bash /tmp/measure_kimi_rspto_npu.sh",
+ "log": "/cons/cons/cons/cons\u540d\u5f55/cons/cons/cons/cons/cons/cons\u540d\u5f55\u540d\u5f55/cons/cons\u540d\u5f55\u540d\u5f55/cons\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55ce\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55ce\u540d\u5f55cececececececececececececececececececececeddddddddddddddddddddddddddddcedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\n",
+ "decoded": "/cons/cons/cons/cons\u540d\u5f55/cons/cons/cons/cons/cons/cons\u540d\u5f55\u540d\u5f55/cons/cons\u540d\u5f55\u540d\u5f55/cons\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55ce\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55\u540d\u5f55ce\u540d\u5f55cececececececececececececececececececececeddddddddddddddddddddddddddddcedddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+ "utc": "2026-12-12T06:58:20Z"
+}

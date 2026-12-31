@@ -1,0 +1,198 @@
+# RsPTO CI.
+#
+# Five gates. The first three are the original ones -- lint, the Rust
+# toolchain, and pytest -- and the last two exist because "it installs out of
+# the box" was a claim the pipeline did not check:
+#
+#   * `lint` runs pre-commit over the whole tree, which is what makes the
+#     repository's own lint scripts gates rather than files.
+#   * `toolchain` builds and tests the workspace on the pinned STABLE channel.
+#     The pin lives in `rust-toolchain.toml` and is asserted against
+#     `Cargo.toml`'s `rust-version` by `tests/test_rust_scaffold.py`; nightly is
+#     needed only by `tile_std` and Miri, neither of which is a workspace
+#     member, so nothing here may install it.
+#   * `pytest` runs the Python suite.
+#   * `install` runs `install.sh` the way the README tells a new user to, then
+#     invokes every binary it claims to have installed.
+#   * `wheel` builds and installs the Python wheel into a fresh venv.
+#
+# SUBMODULES. Neither `third_party/pypto` nor `third_party/cann-recipes-infer`
+# is fetched by the first five jobs, and that is measured rather than assumed:
+# with `third_party/pypto` emptied, `cargo test --workspace` and the pytest
+# suite both still pass. The pin is a named revision to check dialects
+# against, not a build input, and the tree-walking tests exclude `third_party`
+# by name. Fetching it on every job would cost a clone for nothing.
+#
+# `third_party/cann-recipes-infer` is 1.4 GB and lives on gitcode.com, so only
+# the `coverage` job wants it, and only after `corpus-reach` has established
+# that this runner can get there at all.
+
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: pre-commit/action@v3.0.1
+
+  toolchain:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # No toolchain action: `rust-toolchain.toml` is the single pin, and
+      # letting the runner honour it is what keeps CI and a contributor's
+      # machine on the same compiler.
+      - name: Show the pinned toolchain
+        run: rustc --version && cargo --version
+      - name: Format
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Test
+        run: cargo test --workspace
+
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pytest
+        run: python -m pip install --upgrade pip pytest
+      # `tests/test_the_engine_generates_a_token.py` runs the engine examples
+      # with `cargo run --offline`, deliberately -- the test is about the
+      # engine, not about dependency resolution. `--offline` only works if the
+      # crates are already in the registry cache, which they are on a
+      # maintainer's machine and are not on a fresh runner, so the suite failed
+      # here with "no matching package named `anyhow`" while passing locally.
+      # Fetching first is what makes the two agree.
+      - name: Fetch the serving utility's dependencies
+        run: cargo fetch --manifest-path ds4-rs-ascend/Cargo.toml
+      - name: Test
+        run: python -m pytest tests/ -q
+
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The README's own one-liner is `curl ... install.sh | bash`, which takes
+      # the clone path. That path is exercised by RSPTO_REPO below; the plain
+      # invocation here is the "from a checkout" form the README documents
+      # beside it.
+      - name: install.sh, from a checkout
+        run: PREFIX="$HOME/.local/bin" PYPTO_BUILD_JOBS=4 bash install.sh
+      - name: Every tool it claims to install answers
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          # All five answer both flags. `ptoas-rs` and `pto-diff` gained
+          # `--version` before publication; the loop covers every tool rather
+          # than a named subset, so a sixth binary cannot land without one.
+          for bin in rspto ptoas-rs pto-diff pto-to-ascendc tile-search; do
+              command -v "$bin" >/dev/null || { echo "$bin not installed"; exit 1; }
+              "$bin" --help >/dev/null || { echo "$bin --help failed"; exit 1; }
+              "$bin" --version >/dev/null || { echo "$bin --version failed"; exit 1; }
+              echo "ok: $bin"
+          done
+      - name: install.sh, cloning as a new user would
+        # No checkout in scope for the script to find, so it takes the clone
+        # branch -- the path `curl ... | bash` takes. On a private repository
+        # the clone needs a token; the step is skipped rather than faked.
+        if: ${{ github.event.repository.visibility == 'public' }}
+        run: |
+          set -euo pipefail
+          cp install.sh "$RUNNER_TEMP/install.sh"
+          cd "$RUNNER_TEMP"
+          PREFIX="$RUNNER_TEMP/clonebin" PYPTO_BUILD_JOBS=4 bash install.sh
+          "$RUNNER_TEMP/clonebin/rspto" --version
+
+  wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build and install the wheel into a fresh venv
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --upgrade pip
+          "$RUNNER_TEMP/venv/bin/pip" install .
+          # The wheel's whole payload is the binary, so this is the test.
+          "$RUNNER_TEMP/venv/bin/rspto" --version
+
+  # Can this runner reach gitcode.com at all? Asked rather than assumed: the
+  # corpus is not on GitHub, and a job that silently skips a 1.4 GB clone and
+  # then reports a coverage number would be reporting it over an empty corpus.
+  corpus-reach:
+    runs-on: ubuntu-latest
+    outputs:
+      reachable: ${{ steps.probe.outputs.reachable }}
+    steps:
+      - id: probe
+        run: |
+          set +e
+          timeout 120 git ls-remote \
+            https://gitcode.com/cann/cann-recipes-infer.git HEAD >/dev/null 2>&1
+          if [ $? -eq 0 ]; then
+              echo "reachable=true" >> "$GITHUB_OUTPUT"
+              echo "gitcode.com is reachable from this runner." \
+                >> "$GITHUB_STEP_SUMMARY"
+          else
+              echo "reachable=false" >> "$GITHUB_OUTPUT"
+              {
+                echo "### corpus unavailable"
+                echo
+                echo "\`git ls-remote https://gitcode.com/cann/cann-recipes-infer.git\`"
+                echo "failed from this runner, so the \`coverage\` job is SKIPPED rather"
+                echo "than run against an empty corpus. The coverage number is read on"
+                echo "a machine that can reach the corpus; see"
+                echo "\`tools/recipe_rust_coverage.py\`."
+              } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  coverage:
+    needs: corpus-reach
+    # Skipped, not green, when the corpus cannot be fetched.
+    if: ${{ needs.corpus-reach.outputs.reachable == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Fetch the corpus at its pin
+        run: git submodule update --init --depth 1 third_party/cann-recipes-infer
+      - name: Read the Rust-rewrite coverage
+        run: |
+          python tools/recipe_rust_coverage.py
+          python tools/recipe_rust_coverage.py --json > "$RUNNER_TEMP/coverage.json"
+      - name: Publish the reading
+        run: |
+          {
+            echo '### Rust coverage of the CANN recipe operators'
+            echo
+            echo '```'
+            python tools/recipe_rust_coverage.py
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: The reader's own tests
+        run: |
+          python -m pip install --upgrade pip pytest
+          python -m pytest tests/test_recipe_rust_coverage.py -q

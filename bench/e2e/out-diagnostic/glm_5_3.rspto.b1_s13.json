@@ -1,0 +1,31 @@
+{
+ "model": "glm_5_3",
+ "arm": "rspto",
+ "shape": {
+  "batch": 1,
+  "seq": 13,
+  "tag": "b1_s13"
+ },
+ "tokens": 32,
+ "seconds": 77.295583,
+ "tokens_per_s": 0.414,
+ "repeat": 1,
+ "warmup": 0,
+ "all_seconds": [
+  77.295583
+ ],
+ "device": "unknown",
+ "cann": "unknown",
+ "host": "mac",
+ "loaded": {
+  "checkpoint": "/mnt/glm53-gguf/GLM-5.3-Flash-Q2_K_S-00001-of-00002.gguf",
+  "revision": "zai/glm-5.3-flash",
+  "framework": "rspto-engine",
+  "quant": "Q2_K_S",
+  "fingerprint": null,
+  "fingerprint_basis": "path not readable on mac: /mnt/glm53-gguf/GLM-5.3-Flash-Q2_K_S-00001-of-00002.gguf"
+ },
+ "command": "ssh ops '/root/ds4-generate /mnt/glm53-gguf/GLM-5.3-Flash-Q2_K_S-00001-of-00002.gguf --prompt \"Hello, what is 2+2?\" --max 32'",
+ "log": " inc inc incanium incaniumaniumaniumaniumaniumaniumaniumaniumaniumaniumaniumaniumaniumaniumaniumaniumaniumaniumaniumaniumaniumaniumaniumaniumaniumaniumanium\n",
+ "utc": "2026-11-29T18:07:22Z"
+}

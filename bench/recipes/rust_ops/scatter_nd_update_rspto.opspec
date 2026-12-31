@@ -1,0 +1,70 @@
+# scatter_nd_update_rspto -- the Rust toolchain's arm for the vendor recipe
+# `scatter_nd_update_asc`, declared as a CANN custom op so both arms share one
+# launch contract (aclnn), which is what makes a before/after timing a
+# comparison of kernels rather than of dispatch paths.
+#
+# NARROWER THAN THE VENDOR OPERATOR, deliberately and recorded as such:
+# the vendor declares float16, bf16 AND int8. This declares only the two
+# 2-byte types. The kernel body moves bits and never interprets them, so one
+# `half`-typed copy is bit-exact for both float16 and bf16; int8 is 1 byte and
+# the same body would copy twice the data. Covering it needs a second,
+# 1-byte-typed kernel body, which the emitter can produce and this spec does
+# not yet ask for. The coverage ledger records this as a PARTIAL rewrite, not
+# as the operator.
+
+op_type        ScatterNdUpdateRspto
+kernel_symbol  scatter_nd_update_rspto
+mlir_func      scatter_nd_update_rspto_kernel
+
+soc            ascend910b ascend910_93
+
+input          var       float16,bf16   ND
+input          indices   int64,int64    ND
+input          updates   float16,bf16   ND
+output         y         float16,bf16   ND
+mirror_input   0
+
+# Order is load-bearing: the kernel reads these by INDEX off the tiling
+# pointer (field 0, 1, 2), so reordering them here silently rewires the kernel.
+tiling_field   int64_t  b
+tiling_field   int64_t  c
+tiling_field   int64_t  blockFactor
+tiling_field   int64_t  blockNum
+
+workspace      16777216
+ub_reserve     8192
+
+validate_body <<<
+    // Mirrors the vendor recipe's own constraints, so a shape it refuses is
+    // refused here too rather than silently producing different output.
+    auto varShape = context_->GetInputShape(0);
+    OPS_ERR_IF(varShape == nullptr, OPS_LOG_E(context_->GetNodeName(), "var shape is null."), return ge::GRAPH_FAILED);
+    OPS_ERR_IF(varShape->GetStorageShape().GetDimNum() != 2,
+        OPS_LOG_E(context_->GetNodeName(), "var must be rank 2."), return ge::GRAPH_FAILED);
+    auto idxShape = context_->GetInputShape(1);
+    OPS_ERR_IF(idxShape == nullptr, OPS_LOG_E(context_->GetNodeName(), "indices shape is null."), return ge::GRAPH_FAILED);
+    OPS_ERR_IF(idxShape->GetStorageShape().GetDimNum() != 2,
+        OPS_LOG_E(context_->GetNodeName(), "indices must be rank 2."), return ge::GRAPH_FAILED);
+    OPS_ERR_IF(idxShape->GetStorageShape().GetDim(1) != 1,
+        OPS_LOG_E(context_->GetNodeName(), "indices dim1 must be 1."), return ge::GRAPH_FAILED);
+    auto updShape = context_->GetInputShape(2);
+    OPS_ERR_IF(updShape == nullptr, OPS_LOG_E(context_->GetNodeName(), "updates shape is null."), return ge::GRAPH_FAILED);
+    OPS_ERR_IF(updShape->GetStorageShape().GetDim(0) != idxShape->GetStorageShape().GetDim(0),
+        OPS_LOG_E(context_->GetNodeName(), "updates dim0 must equal indices dim0."), return ge::GRAPH_FAILED);
+    OPS_ERR_IF(updShape->GetStorageShape().GetDim(1) != varShape->GetStorageShape().GetDim(1),
+        OPS_LOG_E(context_->GetNodeName(), "updates dim1 must equal var dim1."), return ge::GRAPH_FAILED);
+>>>
+
+tiling_body <<<
+    // One row of `b` elements is copied per iteration, so unlike the vendor
+    // recipe there is no UB tiling factor to choose: the only split is over
+    // the `c` index rows, across cores.
+    auto varShape = context_->GetInputShape(0);
+    auto idxShape = context_->GetInputShape(1);
+    b_ = varShape->GetStorageShape().GetDim(1);
+    c_ = idxShape->GetStorageShape().GetDim(0);
+    OPS_ERR_IF(b_ <= 0 || c_ <= 0,
+        OPS_LOG_E(context_->GetNodeName(), "b and c must be positive."), return ge::GRAPH_FAILED);
+    blockFactor_ = (c_ + coreNum_ - 1) / coreNum_;
+    blockNum_ = (c_ + blockFactor_ - 1) / blockFactor_;
+>>>

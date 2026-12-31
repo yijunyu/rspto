@@ -1,0 +1,43 @@
+{
+ "model": "glm_5_3",
+ "arm": "rspto",
+ "shape": {
+  "batch": 1,
+  "seq": 1,
+  "tag": "b1_s1"
+ },
+ "tokens": 16,
+ "seconds": 108.6,
+ "tokens_per_s": 0.147,
+ "repeat": 3,
+ "warmup": 1,
+ "timed": "decode",
+ "wall_seconds": 109.147133,
+ "all_seconds": [
+  107.902351,
+  109.147133,
+  109.557512
+ ],
+ "all_decode_seconds": [
+  107.3,
+  108.6,
+  109.1
+ ],
+ "device": "unknown",
+ "cann": "unknown",
+ "host": "mac",
+ "run_host": "mac",
+ "loaded": {
+  "checkpoint": "/Volumes/Data/models/glm-5.3-flash-gguf/GLM-5.3-Flash-Q2.gguf",
+  "revision": "eee6574b5",
+  "framework": "rspto",
+  "quant": "Q2_K",
+  "fingerprint": "19d751dbf0d5420a",
+  "fingerprint_basis": "1 file(s), 96505816384 bytes in /Volumes/Data/models/glm-5.3-flash-gguf"
+ },
+ "command": "bash /private/tmp/claude-502/s/140778794504/scratchpad/r504/rspto_arm.sh 16",
+ "command_text": "bash /private/tmp/claude-502/s/140778794504/scratchpad/r504/rspto_arm.sh 16",
+ "log": "config: 46 layers, hidden 4096, vocab 154880\ntrunk: 45 of 46 blocks\nLOGITS mean -0.1906 std 1.4331 top1-z 5.90 top1-top2 0.2140 (0.15 sigma)\nLOGITS top5 [(2343, 8.2692), (154822, 8.0552), (6863, 7.9709), (1815, 7.9406), (314, 7.6695)]\nstep 0: in 785 -> out 2343   (11.5s)\nLOGITS mean -1.0982 std 1.9446 top1-z 7.95 top1-top2 0.1322 (0.07 sigma)\nLOGITS top5 [(315, 14.3661), (3117, 14.2339), (83609, 14.2302), (50941, 13.8021), (5127, 13.6896)]\nstep 1: in 2343 -> out 315   (6.4s)\nLOGITS mean -1.2151 std 2.1777 top1-z 7.60 top1-top2 0.4246 (0.20 sigma)\nLOGITS top5 [(264, 15.3402), (279, 14.9156), (3245, 13.642), (458, 13.3012), (3100, 12.8095)]\nstep 2: in 315 -> out 264   (6.6s)\nLOGITS mean -1.9284 std 2.1075 top1-z 6.43 top1-top2 0.2703 (0.13 sigma)\nLOGITS top5 [(22119, 11.632), (37760, 11.3617), (4031, 11.2406), (4935, 11.2391), (1910, 11.1453)]\nstep 3: in 264 -> out 22119   (6.3s)\nLOGITS mean -2.0020 std 1.9656 top1-z 9.29 top1-top2 3.9313 (2.00 sigma)\nLOGITS top5 [(4935, 16.2545), (3959, 12.3232), (2781, 11.9447), (48331, 11.2777), (8961, 10.4177)]\nstep 4: in 22119 -> out 4935   (6.3s)\nLOGITS mean -2.2907 std 2.0317 top1-z 8.35 top1-top2 0.0216 (0.01 sigma)\nLOGITS top5 [(429, 14.6742), (646, 14.6527), (438, 13.5389), (27031, 13.5297), (14977, 13.2789)]\nstep 5: in 4935 -> out 429   (6.4s)\nLOGITS mean -2.2751 std 2.0116 top1-z 8.87 top1-top2 2.7108 (1.35 sigma)\nLOGITS top5 [(374, 15.5639), (264, 12.8531), (16197, 10.1716), (572, 9.4811), (11012, 9.3613)]\nstep 6: in 429 -> out 374   (6.5s)\nLOGITS mean -2.2022 std 2.0345 top1-z 8.03 top1-top2 2.7291 (1.34 sigma)\nLOGITS top5 [(27031, 14.1308), (58026, 11.4017), (220, 10.0159), (4201, 9.6393), (2770, 9.3561)]\nstep 7: in 374 -> out 27031   (6.3s)\nLOGITS mean -2.4594 std 2.0608 top1-z 10.08 top1-top2 2.9127 (1.41 sigma)\nLOGITS top5 [(646, 18.3117), (504, 15.3991), (4814, 14.3517), (323, 14.0683), (518, 13.4776)]\nstep 8: in 27031 -> out 646   (6.5s)\nLOGITS mean -2.3289 std 2.1127 top1-z 11.34 top1-top2 6.5864 (3.12 sigma)\nLOGITS top5 [(387, 21.6333), (1371, 15.0469), (1346, 12.783), (31778, 12.5204), (293, 11.9572)]\nstep 9: in 646 -> out 387   (6.5s)\nLOGITS mean -2.0707 std 2.0547 top1-z 8.51 top1-top2 0.3189 (0.16 sigma)\nLOGITS top5 [(61121, 15.4228), (1614, 15.1039), (15239, 14.3171), (1346, 13.8845), (7481, 13.5964)]\nstep 10: in 387 -> out 61121   (6.4s)\nLOGITS mean -1.8954 std 1.9309 top1-z 12.24 top1-top2 6.8326 (3.54 sigma)\nLOGITS top5 [(553, 21.7455), (379, 14.9129), (88, 14.3082), (374, 14.0265), (1694, 13.5698)]\nstep 11: in 61121 -> out 553   (6.3s)\nLOGITS mean -2.1291 std 1.9907 top1-z 8.98 top1-top2 0.8405 (0.42 sigma)\nLOGITS top5 [(379, 15.7475), (88, 14.907), (279, 14.8036), (271, 11.9028), (220, 11.8422)]\nstep 12: in 553 -> out 379   (6.3s)\nLOGITS mean -1.8833 std 2.0169 top1-z 8.85 top1-top2 1.3885 (0.69 sigma)\nLOGITS top5 [(284, 15.9724), (28, 14.5839), (10824, 13.4153), (220, 12.8171), (25309, 12.3861)]\nstep 13: in 379 -> out 284   (6.3s)\nLOGITS mean -2.2670 std 2.0701 top1-z 8.97 top1-top2 0.3801 (0.18 sigma)\nLOGITS top5 [(220, 16.305), (481, 15.9249), (87, 14.7275), (856, 14.2894), (12, 13.4603)]\nstep 14: in 284 -> out 220   (6.4s)\nLOGITS mean -2.0405 std 1.9264 top1-z 8.83 top1-top2 0.8338 (0.43 sigma)\nLOGITS top5 [(15, 14.9726), (17, 14.1388), (18, 13.7269), (107271, 13.2664), (113537, 12.4724)]\nstep 15: in 220 -> out 15   (6.3s)\ngenerated [2343, 315, 264, 22119, 4935, 429, 374, 27031, 646, 387, 61121, 553, 379, 284, 220, 15] in 107.4s total\nPASS: GLM 5.3 generated tokens through the engine's streaming decode\nDECODE_ONLY_SECONDS=107.3000\n",
+ "decoded": null,
+ "utc": "2026-12-08T21:34:49Z"
+}

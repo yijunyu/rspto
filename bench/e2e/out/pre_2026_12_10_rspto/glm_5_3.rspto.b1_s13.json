@@ -1,0 +1,43 @@
+{
+ "model": "glm_5_3",
+ "arm": "rspto",
+ "shape": {
+  "batch": 1,
+  "seq": 13,
+  "tag": "b1_s13"
+ },
+ "tokens": 64,
+ "seconds": 70.088,
+ "tokens_per_s": 0.913,
+ "repeat": 3,
+ "warmup": 1,
+ "timed": "decode",
+ "wall_seconds": 119.36026,
+ "all_seconds": [
+  110.214529,
+  119.36026,
+  119.387571
+ ],
+ "all_decode_seconds": [
+  63.373,
+  70.088,
+  71.489
+ ],
+ "device": "unknown",
+ "cann": "unknown",
+ "host": "mac",
+ "run_host": "910b",
+ "loaded": {
+  "checkpoint": "/data0/glm53-gguf/GLM-5.3-Flash-Q2_K_S-00001-of-00002.gguf",
+  "revision": "zai/glm-5.3-flash",
+  "framework": "rspto-engine",
+  "quant": "Q2_K_S",
+  "fingerprint": null,
+  "fingerprint_basis": "path not readable on mac: /data0/glm53-gguf/GLM-5.3-Flash-Q2_K_S-00001-of-00002.gguf"
+ },
+ "command": "ssh -o ConnectTimeout=20 -o ServerAliveInterval=30 -o BatchMode=yes root@910b \"export LD_LIBRARY_PATH=/usr/local/Ascend/cann-9.2.0/aarch64-linux/lib64:$LD_LIBRARY_PATH; DS4_SSD_STREAM=0 /data0/ds4-generate-v29 /data0/glm53-gguf/GLM-5.3-Flash-Q2_K_S-00001-of-00002.gguf --prompt 'Explain the concept of quantum computing in simple terms.' --max 64\"",
+ "command_text": "ssh -o ConnectTimeout=20 -o ServerAliveInterval=30 -o BatchMode=yes root@910b \"export LD_LIBRARY_PATH=/usr/local/Ascend/cann-9.2.0/aarch64-linux/lib64:$LD_LIBRARY_PATH; DS4_SSD_STREAM=0 /data0/ds4-generate-v29 /data0/glm53-gguf/GLM-5.3-Flash-Q2_K_S-00001-of-00002.gguf --prompt 'Explain the concept of quantum computing in simple terms.' --max 64\"",
+ "log": " inc inc inc inc inc inc inc inc inc inc incrites inc incritesritesritesritesritesritesritesritesritesritesrites bra bra bra brarites Gothic Gothic bra Gothic Gothic Gothic Gothic Gothic Gothic Gothic Gothic Gothicritesritesritesritesritesritesritesritesritesritesritesritesritesrites brarites braritesritesritesritesrites\n",
+ "decoded": "inc inc inc inc inc inc inc inc inc inc incrites inc incritesritesritesritesritesritesritesritesritesritesrites bra bra bra brarites Gothic Gothic bra Gothic Gothic Gothic Gothic Gothic Gothic Gothic Gothic Gothicritesritesritesritesritesritesritesritesritesritesritesritesritesrites brarites braritesritesritesritesrites",
+ "utc": "2026-12-09T06:28:33Z"
+}

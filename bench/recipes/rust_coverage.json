@@ -1,0 +1,516 @@
+{
+  "_comment": [
+    "Per-operator evidence ledger for tools/recipe_rust_coverage.py.",
+    "",
+    "One entry per operator project in cann-recipes-infer ops/ascendc/src at",
+    "the pinned corpus sha. Three rungs, each with an explicit state:",
+    "  not_attempted  nobody has tried. NOT the same as fail.",
+    "  pass           the rung's evidence exists and is named below.",
+    "  fail           it was tried and it did not hold. Say why in `evidence`.",
+    "",
+    "A `verified` pass must carry `tolerance`, `harness` and `cases`, or the",
+    "reader refuses to count it -- see the module docstring for why.",
+    "",
+    "The denominator and the SoC split are NOT stored here. Both are derived",
+    "from the corpus on every run, so this file cannot move either of them."
+  ],
+  "corpus": "https://gitcode.com/cann/cann-recipes-infer",
+  "corpus_sha": "8d0bbec801891d638f5f20e3b118ad612cf63b86",
+  "baseline_taken": "2026-12-31",
+  "baseline_note": "Round 1095. scatter_nd_update_asc reaches rung 1 (expressible): the Rust toolchain now emits a complete CANN custom-op package -- op_host (OpDef, InferShape/InferDataType, TilingData, tiling) and an op_kernel entry taking the trailing workspace/tiling GM_ADDRs -- which builds and installs on 910b beside the vendor arms. Headline is still 0/24 VERIFIED, because verified needs a per-case numerical comparison and there is no call path for the new op yet. The rung-1 pass carries a caveat: the Rust arm covers 2 of the vendor's 3 dtypes and cannot skip a negative index.",
+  "operators": {
+    "avsg_copy": {
+      "expressible": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "runs": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "verified": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      }
+    },
+    "avsg_match": {
+      "expressible": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "runs": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "verified": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      }
+    },
+    "dequant_swiglu_clamp_quant": {
+      "expressible": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "runs": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "verified": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      }
+    },
+    "dsa_install": {
+      "expressible": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "runs": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "verified": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      }
+    },
+    "dsa_plan": {
+      "expressible": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "runs": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "verified": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      }
+    },
+    "dsa_serve": {
+      "expressible": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "runs": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "verified": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      }
+    },
+    "gather_selection_kv_cache": {
+      "expressible": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "runs": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "verified": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      }
+    },
+    "grouped_situ_mx_quant": {
+      "expressible": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "runs": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "verified": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      }
+    },
+    "hc_post": {
+      "expressible": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "runs": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "verified": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "note": "Same as hc_pre: a host-side Rust reference in crates/engine_core/src/hyper_connection.rs, not an emitted kernel."
+    },
+    "hc_pre": {
+      "expressible": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "runs": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "verified": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "note": "A Rust `hc_pre` exists in ds4-rs-ascend (crates/engine_core/src/hyper_connection.rs) but it is a HOST-SIDE CPU reference the engine calls, not a tile-rs kernel emitting AscendC or PTO. It does not reach rung 1 and must not be counted as if it did."
+    },
+    "hc_pre_inv_rms": {
+      "expressible": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "runs": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "verified": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      }
+    },
+    "hc_pre_sinkhorn": {
+      "expressible": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "runs": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "verified": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      }
+    },
+    "indexer_compress_epilog": {
+      "expressible": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "runs": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "verified": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      }
+    },
+    "inplace_partial_rotary_mul": {
+      "expressible": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "runs": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "verified": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      }
+    },
+    "kv_compress_epilog": {
+      "expressible": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "runs": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "verified": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      }
+    },
+    "kv_compress_epilog_v2": {
+      "expressible": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "runs": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "verified": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      }
+    },
+    "moe_gating_top_k_hash": {
+      "expressible": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "runs": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "verified": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      }
+    },
+    "moe_init_routing_group_quant": {
+      "expressible": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "runs": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "verified": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      }
+    },
+    "partial_rotary_mul_quant": {
+      "expressible": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "runs": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "verified": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      }
+    },
+    "rms_norm_dynamic_quant": {
+      "expressible": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "runs": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "verified": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      }
+    },
+    "scatter_nd_update_asc": {
+      "expressible": {
+        "state": "pass",
+        "source": "bench/recipes/rust_ops/scatter_nd_update_rspto.tile + .opspec",
+        "evidence": "Emitted by pto-to-ascendc --custom-op into a CANN custom-op package (7 files, 375 lines: op_host 235, op_kernel 107, CMakeLists 33), built on 910b with `bash build.sh -c ascend910b --disable-check-compatible` (rc=0, zero compiler errors) and installed (rc=0). The SoC gate is passed by the independent kernel-binary test: kernel/ascend910b/scatter_nd_update_rspto exists, alongside op_api/include/aclnn_scatter_nd_update_rspto.h. 17 kernel dirs installed = the 16 vendor arms preserved plus this one. NOT wholly generated -- see `provenance`.",
+        "at": "2026-12-31",
+        "caveat": "NARROWER THAN THE VENDOR OPERATOR. The vendor declares float16, bf16 AND int8; this declares only the two 2-byte types. The body moves bits and never interprets them, so one half-typed copy is bit-exact for float16 and bf16, but int8 is 1 byte and the same body would copy twice the data. A full replacement needs a second 1-byte kernel body. Also: the vendor skips a negative index (`if (updateoffset >= 0)`); this kernel cannot, because the dialect has llvm.select but no branch (scf.if is unsupported), and a select would clamp the index rather than skip the row -- corrupting row 0 instead of leaving it alone. Both narrowings must close before `verified` can be claimed for the operator.",
+        "provenance": {
+          "spec": "bench/recipes/rust_ops/scatter_nd_update_rspto.opspec",
+          "generated_lines": 206,
+          "hand_written_lines": 29,
+          "hand_written_regions": [
+            "validate_body",
+            "tiling_body"
+          ],
+          "note": "op_host is 235 lines across four files. 29 of them -- Validate()'s body (18) and DoOpTiling()'s body (11) -- are copied verbatim from the spec's fenced blocks and are fenced again in the output as `// BEGIN hand-written (<region>)`. The remaining 206 lines (OpDef, InferShape/InferDataType, the TilingData class and registration, the platform/tiling skeleton) are produced by the generator from the spec's declarations. For scale: the vendor's own op_host for this operator is 423 lines, so the generator removes about 93% of it -- but 'emitted a custom-op package' is not 'emitted all of it', and this field exists so the two cannot be confused."
+        }
+      },
+      "runs": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": "Built and installed, but NOT yet called. The recipe reaches its operators through ops/ascendc/torch_ops_extension, which binds each op in C++ (csrc/npu_scatter_nd_update_asc.cpp + ops_def_registration.cpp). No binding exists for ScatterNdUpdateRspto, so there is no call path yet. Adding one is mechanical; it was not done here because rebuilding that extension puts the 16 reference arms' call path at risk and this round had no budget left to recover from a breakage.",
+        "at": "2026-12-31"
+      },
+      "verified": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      }
+    },
+    "situ_and_mul_sparse": {
+      "expressible": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "runs": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "verified": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      }
+    },
+    "swiglu_clip_quant": {
+      "expressible": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "runs": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "verified": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      }
+    },
+    "swiglu_group_quant": {
+      "expressible": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "runs": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      },
+      "verified": {
+        "state": "not_attempted",
+        "source": null,
+        "evidence": null,
+        "at": null
+      }
+    }
+  }
+}

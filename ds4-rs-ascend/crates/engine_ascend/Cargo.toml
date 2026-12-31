@@ -1,0 +1,57 @@
+[package]
+name = "engine_ascend"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "The Ascend decode surface: placement, memory, the parallel split, and the kernel launch path."
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+anyhow.workspace = true
+engine_core = { path = "../engine_core" }
+
+[[bin]]
+# The generation entry point: tokenise, prefill, decode, stream. This is the
+# serving core the controller plans for, and it is the smallest thing that can
+# demonstrate the decode path end to end.
+name = "ds4-generate"
+path = "src/bin/ds4_generate.rs"
+
+[features]
+# Links the CANN/ACL runtime and launches kernels on a card. Off by default so
+# `cargo check` type-checks the whole crate on any host -- the planning and
+# placement work does not need a card, which is what makes this utility useful
+# for capacity planning off-box.
+ascend = []
+
+[[example]]
+# Uses `device::DeviceLaunch`, which exists only under the feature. Without this
+# declaration the example breaks `cargo test --workspace` on any host that is
+# not building for a device.
+name = "k3_iq1s_expert"
+required-features = ["ascend"]
+
+[[example]]
+name = "w8a8_lm_head_banded"
+required-features = ["ascend"]
+
+[[example]]
+name = "w8a8_moe_device"
+required-features = ["ascend"]
+
+[[example]]
+name = "w8a8_expert_down"
+required-features = ["ascend"]
+
+[[example]]
+name = "engine_elf_probe"
+# Needs the CANN runtime: without the feature `with_devices` does not exist, so an unconditional
+# example breaks `cargo test` for everyone who is not building for a device.
+required-features = ["ascend"]
+
+[[example]]
+name = "w8a8_full_token_device"
+required-features = ["ascend"]
