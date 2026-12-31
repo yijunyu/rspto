@@ -81,7 +81,16 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
-      - uses: pre-commit/action@v3.0.1
+      # `pre-commit` is run directly rather than through `pre-commit/action`.
+      # That action's latest release is from 2024 and pulls `actions/cache@v4`,
+      # which targets Node 20 and raises a deprecation warning on every run --
+      # a warning this repository cannot fix, because it is inside somebody
+      # else's action. Two lines of pip and a `run` remove the dependency, the
+      # warning and a supply-chain hop at once. Upstream recommends this form.
+      - name: Install pre-commit
+        run: python -m pip install --upgrade pip pre-commit
+      - name: Run pre-commit
+        run: pre-commit run --all-files --show-diff-on-failure --color=always
 
   toolchain:
     runs-on: ubuntu-latest
