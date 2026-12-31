@@ -3203,8 +3203,8 @@ fn analyze_kernel(func: &MlirFunc) -> Result<KernelAnalysis, String> {
         if line.is_empty()
             || line.starts_with("//")
             || line.starts_with('^')
-            || line.starts_with("cf.br")
-            || line.starts_with("cf.cond_br")
+            || is_branch_op(line, "br")
+            || is_branch_op(line, "cond_br")
         {
             continue;
         }
@@ -4153,8 +4153,7 @@ fn parse_select(line: &str, values: &mut HashMap<String, CppValue>, next_var: &m
         None => return,
     };
 
-    let result_type = extract_trailing_type(line);
-    let cpp_type = mlir_type_to_cpp(&result_type);
+    let cpp_type = mlir_type_to_cpp(&select_result_type(line));
 
     let var_name = format!("__v{}", *next_var);
     *next_var += 1;
@@ -4166,6 +4165,24 @@ fn parse_select(line: &str, values: &mut HashMap<String, CppValue>, next_var: &m
             cpp_type,
         },
     );
+}
+
+/// Result type of a `select`, from its trailing type annotation.
+///
+/// `arith.select` prints one type (`: i64`). `llvm.select` prints TWO -- the
+/// condition's and the result's (`: i1, i64`). Handing the whole annotation to
+/// `mlir_type_to_cpp` matches nothing and falls back to `int32_t`, which
+/// silently narrows an i64 select: the 64-bit upper bound of the scatter
+/// kernel's loop came out as `int32_t`.
+fn select_result_type(line: &str) -> String {
+    let trailing = extract_trailing_type(line);
+    let parts = split_respecting_angles(&trailing);
+    if parts.len() > 1 {
+        if let Some(last) = parts.last() {
+            return last.trim().to_string();
+        }
+    }
+    trailing
 }
 
 /// Parse extractvalue: %r = llvm.extractvalue %agg[INDEX] : !llvm.struct<...>
@@ -14411,11 +14428,13 @@ fn generate_vector_compute_code(
             }
 
             // --- Control flow ---
-            if line.starts_with("cf.cond_br") {
+            // `cond_br` must be tested before `br`, since "cf.br"/"llvm.br" is a
+            // prefix of neither but the reverse ordering would still be fragile.
+            if is_branch_op(line, "cond_br") {
                 emit_cond_br(line, &values, &mut HashMap::new(), &mut code);
                 continue;
             }
-            if line.starts_with("cf.br") {
+            if is_branch_op(line, "br") {
                 emit_br(line, &values, &mut HashMap::new(), &mut code);
                 continue;
             }
@@ -14839,8 +14858,7 @@ fn generate_vector_compute_code(
                         let cond_expr = resolve_value(parts[0], &values);
                         let true_expr = resolve_value(parts[1], &values);
                         let false_expr = resolve_value(parts[2], &values);
-                        let result_type = extract_trailing_type(line);
-                        let cpp_type = mlir_type_to_cpp(&result_type);
+                        let cpp_type = mlir_type_to_cpp(&select_result_type(line));
                         let var_name = format!("__v{}", next_var);
                         next_var += 1;
                         writeln!(
@@ -15295,7 +15313,11 @@ fn generate_vector_compute_code(
                 continue;
             }
 
-            // Unknown op
+            // Unknown op. A terminator or a block-structuring op must REFUSE,
+            // not leave a marker: see control_flow_refusal.
+            if let Some(err) = control_flow_refusal(line) {
+                return Err(err);
+            }
             writeln!(code, "// UNSUPPORTED: {}", line).unwrap();
         }
     }
@@ -15777,11 +15799,11 @@ fn generate_compute_code(func: &MlirFunc, analysis: &KernelAnalysis) -> Result<S
             }
 
             // --- Control flow ---
-            if line.starts_with("cf.cond_br") {
+            if is_branch_op(line, "cond_br") {
                 emit_cond_br(line, &values, &mut gm_provenance, &mut code);
                 continue;
             }
-            if line.starts_with("cf.br") {
+            if is_branch_op(line, "br") {
                 emit_br(line, &values, &mut gm_provenance, &mut code);
                 continue;
             }
@@ -16780,7 +16802,11 @@ fn generate_compute_code(func: &MlirFunc, analysis: &KernelAnalysis) -> Result<S
                 continue;
             }
 
-            // Unknown op → comment
+            // Unknown op. A terminator or a block-structuring op must REFUSE,
+            // not leave a marker: see control_flow_refusal.
+            if let Some(err) = control_flow_refusal(line) {
+                return Err(err);
+            }
             writeln!(code, "// UNSUPPORTED: {}", line).unwrap();
         }
     }
@@ -17288,14 +17314,106 @@ fn emit_builtin_call(
 }
 
 /// Emit a `cf.br ^bbN(args)` as C++ goto with block argument assignment.
+/// Refuse an op the emitter has no arm for, when dropping it would change
+/// which code runs.
+///
+/// Dropping a *value*-producing op is loud: the C++ that referenced its result
+/// fails to compile, so a `// UNSUPPORTED:` comment there is a note, not a
+/// hazard. Dropping a *terminator* or a block-structuring op is silent -- the
+/// emitted kernel compiles, runs, and takes a path its author never wrote.
+/// That is exactly the `llvm.cond_br` miscompile this function exists to stop,
+/// and the `scf.for` arm records the same failure from iteration 113: a
+/// comment named the construct, the body was emitted once, and the kernel did
+/// 1/N of the work. A marker in a comment is not a refusal.
+///
+/// Every control-flow op the emitter *does* handle is dispatched before the
+/// unknown-op fallback, so reaching here with one of these prefixes means the
+/// construct is genuinely unsupported -- e.g. `cf.switch`, `llvm.switch` and
+/// `scf.if`, none of which has an arm today.
+fn control_flow_refusal(line: &str) -> Option<String> {
+    /// Whole dialects whose ops are all control flow or block structure.
+    const CONTROL_DIALECTS: &[&str] = &["cf.", "scf."];
+    /// LLVM-dialect terminators; the rest of `llvm.` is ordinary computation.
+    const LLVM_TERMINATORS: &[&str] = &[
+        "llvm.br",
+        "llvm.cond_br",
+        "llvm.switch",
+        "llvm.indirectbr",
+        "llvm.invoke",
+        "llvm.resume",
+        "llvm.return",
+        "llvm.unreachable",
+        "func.return",
+    ];
+
+    let is_control = CONTROL_DIALECTS.iter().any(|d| line.starts_with(d))
+        || LLVM_TERMINATORS.iter().any(|t| line.starts_with(t));
+    if !is_control {
+        return None;
+    }
+
+    let op: String = line
+        .chars()
+        .take_while(|c| !c.is_whitespace())
+        .collect();
+    Some(format!(
+        "mlir_to_cpp has no arm for the control-flow op `{op}`. Emitting it as a \
+         comment would produce a kernel that compiles and runs while taking a \
+         path the source never wrote: the guarded code would execute \
+         unconditionally. Refusing instead. Offending line: {line}"
+    ))
+}
+
+/// True when `line` is the branch op `op` in either dialect spelling.
+///
+/// MLIR prints the same branch as `cf.br` / `cf.cond_br` when it comes from the
+/// `cf` dialect and as `llvm.br` / `llvm.cond_br` when it comes from `llvm`.
+/// The operand syntax is identical, so one emitter arm serves both. Matching
+/// only the `cf.` spelling let every `llvm.`-spelled branch fall through to the
+/// unknown-op fallback, which wrote a comment and emitted the guarded body
+/// unconditionally.
+fn is_branch_op(line: &str, op: &str) -> bool {
+    for dialect in BRANCH_DIALECTS {
+        let rest = match line.strip_prefix(dialect) {
+            Some(rest) => rest,
+            None => continue,
+        };
+        if rest.starts_with(op) {
+            return true;
+        }
+    }
+    false
+}
+
+/// Dialect prefixes that spell the same branch ops. Order is irrelevant: the
+/// two are mutually exclusive prefixes.
+const BRANCH_DIALECTS: &[&str] = &["cf.", "llvm."];
+
+/// Strip the dialect prefix and the op name from a branch line, leaving the
+/// operands. Returns the trimmed remainder for whichever spelling matched.
+fn strip_branch_prefix<'a>(line: &'a str, op: &str) -> &'a str {
+    for dialect in BRANCH_DIALECTS {
+        if let Some(rest) = line.strip_prefix(dialect) {
+            if let Some(operands) = rest.strip_prefix(op) {
+                return operands.trim();
+            }
+        }
+    }
+    // Unreachable via the dispatch above, which tests `is_branch_op` first.
+    line.trim()
+}
+
 fn emit_br(
     line: &str,
     values: &HashMap<String, CppValue>,
     gm_provenance: &mut HashMap<String, GmProvenance>,
     code: &mut String,
 ) {
-    // Format: cf.br ^bbN or cf.br ^bbN(%val : type, ...)
-    let after = line.trim_start_matches("cf.br").trim();
+    // Format: cf.br ^bbN or cf.br ^bbN(%val : type, ...) -- and the identical
+    // `llvm.br` spelling. Do NOT use trim_start_matches("cf.br") here: on an
+    // `llvm.br` line it strips nothing and silently hands the whole line,
+    // dialect prefix included, to the target parser.
+    let after = strip_branch_prefix(line, "br");
 
     // Parse target and arguments
     let (target, args) = parse_branch_target(after);
@@ -17329,8 +17447,8 @@ fn emit_cond_br(
     _gm_provenance: &mut HashMap<String, GmProvenance>,
     code: &mut String,
 ) {
-    // Format: cf.cond_br %cond, ^bbT(args), ^bbF(args)
-    let after = line.trim_start_matches("cf.cond_br").trim();
+    // Format: cf.cond_br %cond, ^bbT(args), ^bbF(args) -- and `llvm.cond_br`.
+    let after = strip_branch_prefix(line, "cond_br");
 
     // Extract condition operand (before the first comma that precedes ^)
     let cond_end = after.find(", ^").unwrap_or(after.len());
@@ -17558,8 +17676,7 @@ fn emit_arith_select(
         let cond_expr = resolve_value(parts[0], values);
         let true_expr = resolve_value(parts[1], values);
         let false_expr = resolve_value(parts[2], values);
-        let result_type = extract_trailing_type(line);
-        let cpp_type = mlir_type_to_cpp(&result_type);
+        let cpp_type = mlir_type_to_cpp(&select_result_type(line));
 
         let var_name = format!("__v{}", *next_var);
         *next_var += 1;
@@ -17602,8 +17719,7 @@ fn emit_llvm_select(
         let cond_expr = resolve_value(parts[0], values);
         let true_expr = resolve_value(parts[1], values);
         let false_expr = resolve_value(parts[2], values);
-        let result_type = extract_trailing_type(line);
-        let cpp_type = mlir_type_to_cpp(&result_type);
+        let cpp_type = mlir_type_to_cpp(&select_result_type(line));
 
         let var_name = format!("__v{}", *next_var);
         *next_var += 1;
@@ -22750,5 +22866,171 @@ module {
         // six live tiles of 24576 elements each cannot be split to fit: one block
         // per tile is already over.
         assert_eq!(plan_chunks(24576, 100_000, 188416, 4, 32), None);
+    }
+
+    /// The two dialect spellings of the same branch must emit the same guard.
+    ///
+    /// Before this test, only the `cf.` spelling was dispatched. An
+    /// `llvm.cond_br` fell through to the unknown-op fallback, which wrote
+    /// `// UNSUPPORTED: llvm.cond_br ...` and then emitted the guarded body
+    /// anyway -- the tool exited 0 and the kernel did the store the guard was
+    /// written to prevent. `llvm.br` was dropped the same way, so the
+    /// fall-through edge vanished too.
+    ///
+    /// Positive control: with the `is_branch_op` dispatch reverted to
+    /// `starts_with("cf.cond_br")`, the `llvm` arm of this test fails on the
+    /// `UNSUPPORTED` assertion.
+    #[test]
+    fn the_llvm_and_cf_spellings_of_a_branch_emit_the_same_guard() {
+        // `%n` is 16 f16 elements = 32 bytes = exactly one block; a smaller
+        // tile is refused by the sub-block-load check for unrelated reasons.
+        let kernel = |dialect: &str| {
+            format!(
+                r#"
+module {{
+  llvm.func @__tile_load_f16(%p: !llvm.ptr<1>, %r: i32, %n: i64) -> i32
+  llvm.func @__tile_store_f16(%p: !llvm.ptr<1>, %t: i32, %r: i32, %n: i64)
+  llvm.func @guard_kernel(%idx: !llvm.ptr<1>, %upd: !llvm.ptr<1>, %y: !llvm.ptr<1>) attributes {{hacc.entry}} {{
+    %r1 = llvm.mlir.constant(1 : i32) : i32
+    %z = llvm.mlir.constant(0 : i64) : i64
+    %n = llvm.mlir.constant(16 : i64) : i64
+    %ip = llvm.getelementptr %idx[%z] : (!llvm.ptr<1>, i64) -> !llvm.ptr<1>, i64
+    %k  = llvm.load %ip : !llvm.ptr<1> -> i64
+    %neg = llvm.icmp "slt" %k, %z : i64
+    {dialect}.cond_br %neg, ^skip, ^doit
+  ^doit:
+    %t = llvm.call @__tile_load_f16(%upd, %r1, %n) : (!llvm.ptr<1>, i32, i64) -> i32
+    llvm.call @__tile_store_f16(%y, %t, %r1, %n) : (!llvm.ptr<1>, i32, i32, i64) -> ()
+    {dialect}.br ^skip
+  ^skip:
+    llvm.return
+  }}
+}}
+"#
+            )
+        };
+
+        let cf = convert_mlir_to_cpp(&kernel("cf"), 256 * 1024)
+            .expect("the cf spelling must convert")
+            .source;
+        let llvm = convert_mlir_to_cpp(&kernel("llvm"), 256 * 1024)
+            .expect("the llvm spelling must convert")
+            .source;
+
+        for (name, cpp) in [("cf", &cf), ("llvm", &llvm)] {
+            assert!(
+                !cpp.contains("UNSUPPORTED"),
+                "{name} spelling left an UNSUPPORTED marker:\n{cpp}"
+            );
+            // The guard itself: a conditional that can skip the store.
+            assert!(
+                cpp.contains("goto __bb_skip;"),
+                "{name} spelling lost the branch to ^skip:\n{cpp}"
+            );
+            assert!(
+                cpp.contains("goto __bb_doit;"),
+                "{name} spelling lost the branch to ^doit:\n{cpp}"
+            );
+        }
+
+        // Same program, same emitted body: the dialect prefix is the only
+        // difference in the input, so it must be no difference in the output.
+        assert_eq!(cf, llvm, "the two spellings emitted different kernels");
+    }
+
+    /// An unhandled terminator must refuse, not leave a marker in a comment.
+    ///
+    /// `cf.switch` has no arm in this emitter (nor does `llvm.switch`, nor
+    /// `scf.if`). Before this test it reached the unknown-op fallback, which
+    /// commented it out and then emitted every successor block in source
+    /// order -- a kernel that compiles, runs, and ignores the switch.
+    ///
+    /// Positive control: with `control_flow_refusal` returning `None`
+    /// unconditionally, this test fails -- the conversion succeeds and the
+    /// output carries `// UNSUPPORTED: cf.switch ...`.
+    #[test]
+    fn an_unhandled_terminator_is_refused_rather_than_commented_out() {
+        let mlir = r#"
+module {
+  llvm.func @__tile_load_f16(%p: !llvm.ptr<1>, %r: i32, %n: i64) -> i32
+  llvm.func @__tile_store_f16(%p: !llvm.ptr<1>, %t: i32, %r: i32, %n: i64)
+  llvm.func @switch_kernel(%idx: !llvm.ptr<1>, %upd: !llvm.ptr<1>, %y: !llvm.ptr<1>) attributes {hacc.entry} {
+    %r1 = llvm.mlir.constant(1 : i32) : i32
+    %z = llvm.mlir.constant(0 : i64) : i64
+    %n = llvm.mlir.constant(16 : i64) : i64
+    %ip = llvm.getelementptr %idx[%z] : (!llvm.ptr<1>, i64) -> !llvm.ptr<1>, i64
+    %k  = llvm.load %ip : !llvm.ptr<1> -> i64
+    cf.switch %k : i64, [ default: ^skip, 0: ^doit ]
+  ^doit:
+    %t = llvm.call @__tile_load_f16(%upd, %r1, %n) : (!llvm.ptr<1>, i32, i64) -> i32
+    llvm.call @__tile_store_f16(%y, %t, %r1, %n) : (!llvm.ptr<1>, i32, i32, i64) -> ()
+    cf.br ^skip
+  ^skip:
+    llvm.return
+  }
+}
+"#;
+        let err = convert_mlir_to_cpp(mlir, 256 * 1024)
+            .expect_err("an unhandled terminator must refuse, not emit");
+        assert!(
+            err.contains("cf.switch"),
+            "the refusal must name the offending op, got: {err}"
+        );
+        assert!(
+            err.contains("control-flow"),
+            "the refusal must say why a comment is not enough, got: {err}"
+        );
+    }
+
+    /// `llvm.select` prints the condition type AND the result type. Typing the
+    /// result from the whole annotation matched nothing and fell back to
+    /// `int32_t`, silently narrowing a 64-bit select -- here, a loop bound.
+    ///
+    /// Positive control: with `select_result_type` replaced by
+    /// `extract_trailing_type`, the emitted declaration is `int32_t __v...`
+    /// and the `int64_t` assertion below fails.
+    #[test]
+    fn an_llvm_select_keeps_its_declared_result_width() {
+        let mlir = r#"
+module {
+  llvm.func @__tile_load_f16(%p: !llvm.ptr<1>, %r: i32, %n: i64) -> i32
+  llvm.func @__tile_store_f16(%p: !llvm.ptr<1>, %t: i32, %r: i32, %n: i64)
+  llvm.func @sel_kernel(%a: !llvm.ptr<1>, %y: !llvm.ptr<1>) attributes {hacc.entry} {
+    %r1 = llvm.mlir.constant(1 : i32) : i32
+    %lo = llvm.mlir.constant(16 : i64) : i64
+    %cap = llvm.mlir.constant(32 : i64) : i64
+    %over = llvm.icmp "sgt" %cap, %lo : i64
+    %n = llvm.select %over, %lo, %cap : i1, i64
+    %t = llvm.call @__tile_load_f16(%a, %r1, %n) : (!llvm.ptr<1>, i32, i64) -> i32
+    llvm.call @__tile_store_f16(%y, %t, %r1, %n) : (!llvm.ptr<1>, i32, i32, i64) -> ()
+    llvm.return
+  }
+}
+"#;
+        let cpp = convert_mlir_to_cpp(mlir, 256 * 1024)
+            .expect("the select kernel must convert")
+            .source;
+        // The ternary is the select. Declarations are hoisted, so the type
+        // lives in the declaration of the ternary's own result variable.
+        let ternary = cpp
+            .lines()
+            .find(|l| l.contains(") ? ("))
+            .unwrap_or_else(|| panic!("no ternary emitted:\n{cpp}"));
+        let lhs = ternary
+            .split('=')
+            .next()
+            .expect("ternary has an lhs")
+            .split_whitespace()
+            .last()
+            .expect("lhs names a variable")
+            .to_string();
+        assert!(
+            cpp.contains(&format!("int64_t {lhs};")) || ternary.contains(&format!("int64_t {lhs} =")),
+            "the select result `{lhs}` was not declared int64_t:\n{cpp}"
+        );
+        assert!(
+            !cpp.contains(&format!("int32_t {lhs};")),
+            "the select result `{lhs}` narrowed to int32_t:\n{cpp}"
+        );
     }
 }

@@ -1,10 +1,21 @@
 // scatter_nd_update_rspto: y[indices[i]*b .. +b] = updates[i*b .. +b]
 // Shape-polymorphic: b, c, blockFactor are read from the TilingData pointer at
 // runtime, so one built package serves every shape the recipe enumerates.
+//
+// NEGATIVE INDICES ARE SKIPPED, matching the vendor recipe, whose every
+// DataCopyPad to `yGm_` sits under `if (updateoffset >= 0)`: a negative index
+// means "this row has no destination", not "write to row k". Without the
+// guard, `k * b` is a negative element offset and the store leaves the tensor.
+//
+// The loop is written as a CFG (block arguments + `llvm.br`/`llvm.cond_br`)
+// rather than as `scf.for` + `scf.if`: an `scf.for` body is a single block, so
+// a per-iteration guard cannot live inside one, and `scf.if` has no arm in the
+// emitter. A CFG loop needs only arms that exist.
 module {
   llvm.func @scatter_nd_update_rspto_kernel(%var: !llvm.ptr<1>, %idx: !llvm.ptr<1>, %upd: !llvm.ptr<1>, %y: !llvm.ptr<1>, %tiling: !llvm.ptr<1>) attributes {hacc.entry} {
     %r1 = llvm.mlir.constant(1 : i32) : i32
-    %one = llvm.mlir.constant(1 : i32) : i32
+    %zero = llvm.mlir.constant(0 : i64) : i64
+    %one = llvm.mlir.constant(1 : i64) : i64
     %f0 = llvm.mlir.constant(0 : i32) : i32
     %f1 = llvm.mlir.constant(1 : i32) : i32
     %f2 = llvm.mlir.constant(2 : i32) : i32
@@ -19,17 +30,27 @@ module {
     %hiraw = llvm.add %lo, %bf : i64
     %over = llvm.icmp "sgt" %hiraw, %c : i64
     %hi = llvm.select %over, %c, %hiraw : i1, i64
-    scf.for %i = %lo to %hi step %one {
-      %ip = llvm.getelementptr %idx[%i] : (!llvm.ptr<1>, i64) -> !llvm.ptr<1>, i64
-      %k  = llvm.load %ip : !llvm.ptr<1> -> i64
-      %off = llvm.mul %k, %b : i64
-      %soff = llvm.mul %i, %b : i64
-      %src = llvm.getelementptr inbounds %upd[%soff] : (!llvm.ptr<1>, i64) -> !llvm.ptr<1>
-      %t = llvm.call @__tile_load_f16(%src, %r1, %b) : (!llvm.ptr<1>, i32, i64) -> i32
-      %dst = llvm.getelementptr inbounds %y[%off] : (!llvm.ptr<1>, i64) -> !llvm.ptr<1>
-      llvm.call @__tile_store_f16(%dst, %t, %r1, %b) : (!llvm.ptr<1>, i32, i32, i64) -> ()
-      scf.yield
-    }
+    llvm.br ^loop(%lo : i64)
+  ^loop(%i: i64):
+    %more = llvm.icmp "slt" %i, %hi : i64
+    llvm.cond_br %more, ^body, ^done
+  ^body:
+    %ip = llvm.getelementptr %idx[%i] : (!llvm.ptr<1>, i64) -> !llvm.ptr<1>, i64
+    %k  = llvm.load %ip : !llvm.ptr<1> -> i64
+    %skip = llvm.icmp "slt" %k, %zero : i64
+    llvm.cond_br %skip, ^next, ^copy
+  ^copy:
+    %off = llvm.mul %k, %b : i64
+    %soff = llvm.mul %i, %b : i64
+    %src = llvm.getelementptr inbounds %upd[%soff] : (!llvm.ptr<1>, i64) -> !llvm.ptr<1>
+    %t = llvm.call @__tile_load_f16(%src, %r1, %b) : (!llvm.ptr<1>, i32, i64) -> i32
+    %dst = llvm.getelementptr inbounds %y[%off] : (!llvm.ptr<1>, i64) -> !llvm.ptr<1>
+    llvm.call @__tile_store_f16(%dst, %t, %r1, %b) : (!llvm.ptr<1>, i32, i32, i64) -> ()
+    llvm.br ^next
+  ^next:
+    %inext = llvm.add %i, %one : i64
+    llvm.br ^loop(%inext : i64)
+  ^done:
     llvm.return
   }
 }

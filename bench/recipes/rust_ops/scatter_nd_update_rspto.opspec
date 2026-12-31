@@ -3,14 +3,24 @@
 # launch contract (aclnn), which is what makes a before/after timing a
 # comparison of kernels rather than of dispatch paths.
 #
-# NARROWER THAN THE VENDOR OPERATOR, deliberately and recorded as such:
-# the vendor declares float16, bf16 AND int8. This declares only the two
-# 2-byte types. The kernel body moves bits and never interprets them, so one
-# `half`-typed copy is bit-exact for both float16 and bf16; int8 is 1 byte and
-# the same body would copy twice the data. Covering it needs a second,
-# 1-byte-typed kernel body, which the emitter can produce and this spec does
-# not yet ask for. The coverage ledger records this as a PARTIAL rewrite, not
-# as the operator.
+# NARROWER THAN THE VENDOR OPERATOR, deliberately and recorded as such. The
+# vendor declares SIX dtype combinations -- var/updates in {float16, bf16,
+# int8} crossed with indices in {int64, int32}. This declares TWO, and the
+# narrowing runs along both axes:
+#
+#   var/updates: int8 is dropped. The kernel body moves bits and never
+#     interprets them, so one `half`-typed copy is bit-exact for both float16
+#     and bf16; int8 is 1 byte and the same body would copy twice the data.
+#     Covering it needs a second, 1-byte-typed kernel body.
+#   indices: int32 is dropped. The kernel reads an index with
+#     `llvm.load ... -> i64`; a 4-byte index needs `-> i32`, so this is a
+#     second kernel body too, or a runtime branch on a tiling field (now
+#     expressible -- `llvm.cond_br` works -- but not yet asked for here).
+#
+# The index axis matters more than it looks: EIGHT of the ten cases in the
+# recipe's own harness (examples/test_npu_scatter_nd_update_asc.py) use int32
+# indices, so this arm can run only two of them. The coverage ledger records
+# this as a PARTIAL rewrite, not as the operator.
 
 op_type        ScatterNdUpdateRspto
 kernel_symbol  scatter_nd_update_rspto
