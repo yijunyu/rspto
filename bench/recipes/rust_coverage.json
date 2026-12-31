@@ -18,7 +18,7 @@
   "corpus_sha": "8d0bbec801891d638f5f20e3b118ad612cf63b86",
   "baseline_taken": "2026-12-31",
   "attested_host": "910b",
-  "baseline_note": "Round 1097. The branch gate recorded in round 1095 did not exist: the emitter dropped the llvm. SPELLING of cf.br/cf.cond_br into a comment and carried on, so a guarded body was emitted unguarded and the tool exited 0. Fixed on both halves -- the llvm. spelling is now accepted wherever the cf. one is, and an unrecognised terminator or block-structuring op is a hard refusal rather than a marker. scatter_nd_update_rspto is re-expressed as a CFG loop WITH the vendor's negative-index guard, and rebuilt on 910b. A separate emitter defect found on the way: llvm.select's result type was read from its whole two-element annotation (`: i1, i64`), matched nothing, and fell back to int32_t -- it was narrowing this kernel's 64-bit loop bound. Rungs 2 and 3 are measured separately; see each operator's entry.",
+  "baseline_note": "Round 1097. The branch gate recorded in round 1095 did not exist: the emitter dropped the llvm. SPELLING of cf.br/cf.cond_br into a comment and carried on, so a guarded body was emitted unguarded and the tool exited 0. Fixed on both halves -- the llvm. spelling is now accepted wherever the cf. one is, and an unrecognised terminator or block-structuring op is a hard refusal rather than a marker. scatter_nd_update_rspto is re-expressed as a CFG loop WITH the vendor's negative-index guard, bound into torch_ops_extension, and compared case by case against the vendor on 910b: it is the first operator to reach rung 3. Two further generator defects were found and fixed on the way, both of which this operator was the first to exercise. (1) llvm.select's result type was read from its whole two-element annotation (`: i1, i64`), matched nothing, and fell back to int32_t -- it was narrowing this kernel's 64-bit loop bound. (2) A UB buffer reused across a CFG back edge had no barrier between a store out of it and the next iteration's load into it, giving a nondeterministic torn write; measured [0, 0, 256] mismatches over three identical runs before the fix, 0 over ten after. Rungs 2 and 3 are measured separately; see each operator's entry.",
   "operators": {
     "avsg_copy": {
       "expressible": {
@@ -441,16 +441,46 @@
         }
       },
       "runs": {
-        "state": "not_attempted",
-        "source": null,
-        "evidence": "Built and installed, but NOT yet called. The recipe reaches its operators through ops/ascendc/torch_ops_extension, which binds each op in C++ (csrc/npu_scatter_nd_update_asc.cpp + ops_def_registration.cpp). No binding exists for ScatterNdUpdateRspto, so there is no call path yet. Adding one is mechanical; it was not done here because rebuilding that extension puts the 16 reference arms' call path at risk and this round had no budget left to recover from a breakage.",
+        "state": "pass",
+        "source": "bench/recipes/rust_ops/npu_scatter_nd_update_rspto.cpp + tools/install_rspto_binding.sh",
+        "evidence": "Called on 910b. The recipe reaches its operators through ops/ascendc/torch_ops_extension, which binds each op in C++; the binding for ScatterNdUpdateRspto is now written and installed by tools/install_rspto_binding.sh, which adds one schema line to ops_def_registration.cpp anchored on the vendor's own and requires exactly one match. Extension rebuilt and reinstalled (rc=0), and all 16 vendor arms still resolve afterwards -- checked by hasattr on torch.ops.custom, not dir(), which does not list lazily-resolved ops. The kernel executes and returns without faulting on every case it declares.",
         "at": "2026-12-31"
       },
       "verified": {
-        "state": "not_attempted",
-        "source": null,
-        "evidence": null,
-        "at": null
+        "state": "pass",
+        "source": "bench/recipes/rust_ops/compare_scatter_nd_update.py",
+        "tolerance": "exact -- np.count_nonzero(a != b) == 0. A scatter moves bits and never interprets them, so there is no tolerance to set and none was introduced.",
+        "harness": "The recipe's own cases. RECIPE_CASES is cases_real copied verbatim from ops/ascendc/examples/test_npu_scatter_nd_update_asc.py; each case is run three ways -- a CPU reference, the vendor's hand-written AscendC (scatter_nd_update_asc), and the generated Rust arm (scatter_nd_update_rspto) -- and all three are compared pairwise.",
+        "cases": {
+          "recipe_total": 10,
+          "recipe_passed": 2,
+          "recipe_failed": 0,
+          "recipe_not_covered": 8,
+          "added_total": 2,
+          "added_passed": 2,
+          "added_failed": 0,
+          "passed_ids": [
+            "case_0",
+            "case_9",
+            "added_0",
+            "added_1"
+          ],
+          "not_covered_ids": [
+            "case_1",
+            "case_2",
+            "case_3",
+            "case_4",
+            "case_5",
+            "case_6",
+            "case_7",
+            "case_8"
+          ],
+          "not_covered_reason": "6 use int32 indices and 2 use an int8 var; the generated arm declares neither. They stay in the denominator and are NOT dropped -- see the dtype caveat on `expressible`.",
+          "added_reason": "The recipe's generator uses np.random.choice(a, ...), which never produces a negative index, so the vendor's own negative-index guard is unexercised by cases_real. added_0 and added_1 inject 16 and 7 negative indices respectively."
+        },
+        "evidence": "All four attempted cases agree with the vendor EXACTLY: vendor-vs-reference 0 mismatching elements, rust-vs-reference 0, vendor-vs-rust 0. The vendor arm matching the CPU reference in every case is the control that the harness and reference are sound. Determinism checked separately: 10 repeats of one case (a=256 b=512 c=63, seed 7) over identical input gave 0 mismatches every time.",
+        "at": "2026-12-31",
+        "history": "The first attempt this round FAILED all four cases, nondeterministically: three runs over identical input gave mismatch counts [0, 0, 256], and the one wrong row had its first 256 of 512 halfs -- the first 512 bytes of a 1024-byte row -- holding neither the original var row nor any updates row. A torn write, not a logic error. Cause, read off the emitted C++ rather than inferred: the CFG loop body reused one UB buffer with a PipeBarrier between the load into it and the store out of it, and none between the store and the next iteration's load -- a loop-carried write-after-read hazard the per-buffer RAW tracker cannot see, because emission is linear and the load is emitted before the store it must wait for. The emitter now fences a UB->GM store when the CFG has a back edge and the buffer is a plain TBuf; the TQue path carries its own ordering through EnQue/DeQue and is left alone. Recorded here because the defect was in the generator, not in this operator, and every CFG-loop kernel shared it."
       }
     },
     "situ_and_mul_sparse": {

@@ -6794,6 +6794,17 @@ fn generate_vector_compute_code(
         .and_then(|li| li.pipeline_depth_override)
         .is_some();
 
+    // A UB buffer reused across a loop back edge is a write-after-read hazard
+    // the per-buffer RAW tracker cannot see: iteration i's UB->GM store (MTE3)
+    // READS buf, and iteration i+1's GM->UB load (MTE2) WRITES the same buf,
+    // but emission is linear, so the load is emitted before the store it has
+    // to wait for and `dma_dirty_bufs` never pairs them. Measured on a 910B2
+    // with the scatter kernel: three runs over identical input gave mismatch
+    // counts [0, 0, 256] -- one destination row came back with its first 256
+    // of 512 halfs (the first 512 bytes of a 1024-byte row) holding neither
+    // the original row nor any source row. A torn write, not a logic error.
+    let loop_carried_ub_reuse = has_back_edge(&blocks);
+
     for (block_idx, block) in blocks.iter().enumerate() {
         if block_idx > 0 {
             let safe_label = block.label.trim_start_matches("bb");
@@ -7448,6 +7459,13 @@ fn generate_vector_compute_code(
                         b = buf_idx
                     )
                     .unwrap();
+                    // Close the loop-carried WAR on this buffer before the next
+                    // iteration's DMA writes it again. The TQue path carries its
+                    // own ordering through EnQue/DeQue, so this is only for the
+                    // plain-TBuf case. See `loop_carried_ub_reuse`.
+                    if loop_carried_ub_reuse && !has_pipeline_marker {
+                        writeln!(code, "AscendC::PipeBarrier<PIPE_ALL>();").unwrap();
+                    }
                     // In tiling loop: free output buf and consumed input bufs
                     if in_loop_body {
                         if !vec_compute_dst_bufs.contains(&buf_idx) {
@@ -10140,6 +10158,13 @@ fn generate_vector_compute_code(
                         b = buf_idx
                     )
                     .unwrap();
+                    // Close the loop-carried WAR on this buffer before the next
+                    // iteration's DMA writes it again. The TQue path carries its
+                    // own ordering through EnQue/DeQue, so this is only for the
+                    // plain-TBuf case. See `loop_carried_ub_reuse`.
+                    if loop_carried_ub_reuse && !has_pipeline_marker {
+                        writeln!(code, "AscendC::PipeBarrier<PIPE_ALL>();").unwrap();
+                    }
                     // Free input TQues consumed by this iteration so the
                     // depth=N pool can recycle them for the next tile. Only
                     // applicable when the tile-API load actually went through
@@ -17364,6 +17389,46 @@ fn control_flow_refusal(line: &str) -> Option<String> {
     ))
 }
 
+/// True when some block branches to a label at or before its own index, i.e.
+/// the CFG contains a loop.
+///
+/// `detect_tiling_loop` answers a narrower question and, deliberately, only
+/// for the `cf.br` spelling, because widening it would change which kernels
+/// get double-buffered. This predicate is used for a hazard decision, where
+/// neither the dialect spelling nor the arm that closed the loop matters, so
+/// it accepts `cf.`/`llvm.` and `br`/`cond_br` alike. It over-approximates:
+/// a branch to an earlier label that is not actually taken still counts.
+fn has_back_edge(blocks: &[BasicBlock]) -> bool {
+    let label_to_idx: HashMap<&str, usize> = blocks
+        .iter()
+        .enumerate()
+        .map(|(i, b)| (b.label.as_str(), i))
+        .collect();
+    for (i, block) in blocks.iter().enumerate() {
+        for line in &block.lines {
+            let line = line.trim();
+            if !is_branch_op(line, "cond_br") && !is_branch_op(line, "br") {
+                continue;
+            }
+            // A cond_br names two targets, so take every `^label` on the line.
+            for piece in line.split('^').skip(1) {
+                let target = piece
+                    .split(|c: char| {
+                        c == '(' || c == ',' || c == ')' || c == ']' || c.is_whitespace()
+                    })
+                    .next()
+                    .unwrap_or("");
+                if let Some(&target_idx) = label_to_idx.get(target) {
+                    if target_idx <= i && target_idx > 0 {
+                        return true;
+                    }
+                }
+            }
+        }
+    }
+    false
+}
+
 /// True when `line` is the branch op `op` in either dialect spelling.
 ///
 /// MLIR prints the same branch as `cf.br` / `cf.cond_br` when it comes from the
@@ -22880,6 +22945,91 @@ module {
     /// Positive control: with the `is_branch_op` dispatch reverted to
     /// `starts_with("cf.cond_br")`, the `llvm` arm of this test fails on the
     /// `UNSUPPORTED` assertion.
+    #[test]
+    fn a_ub_buffer_reused_across_a_back_edge_is_fenced_after_its_store() {
+        // The hazard: iteration i's UB->GM store READS buf0 on MTE3, and
+        // iteration i+1's GM->UB load WRITES buf0 on MTE2. The per-buffer RAW
+        // tracker cannot pair them -- emission is linear, so the load is
+        // emitted before the store it must wait for. Measured on a 910B2
+        // before the fix: three runs over identical input gave mismatch counts
+        // [0, 0, 256], one destination row half-written.
+        //
+        // POSITIVE CONTROL: `straight` is the same body with the back edge
+        // removed. It must keep the RAW barrier and NOT gain the WAR one, so
+        // a change that simply emits a barrier after every store fails here.
+        let kernel = |back_edge: bool| {
+            let tail = if back_edge {
+                "llvm.br ^loop(%inext : i64)"
+            } else {
+                "llvm.br ^done"
+            };
+            format!(
+                r#"
+module {{
+  llvm.func @__tile_load_f16(%p: !llvm.ptr<1>, %r: i32, %n: i64) -> i32
+  llvm.func @__tile_store_f16(%p: !llvm.ptr<1>, %t: i32, %r: i32, %n: i64)
+  llvm.func @war_kernel(%upd: !llvm.ptr<1>, %y: !llvm.ptr<1>) attributes {{hacc.entry}} {{
+    %r1 = llvm.mlir.constant(1 : i32) : i32
+    %z = llvm.mlir.constant(0 : i64) : i64
+    %one = llvm.mlir.constant(1 : i64) : i64
+    %hi = llvm.mlir.constant(8 : i64) : i64
+    %n = llvm.mlir.constant(16 : i64) : i64
+    llvm.br ^loop(%z : i64)
+  ^loop(%i: i64):
+    %more = llvm.icmp "slt" %i, %hi : i64
+    llvm.cond_br %more, ^body, ^done
+  ^body:
+    %off = llvm.mul %i, %n : i64
+    %src = llvm.getelementptr inbounds %upd[%off] : (!llvm.ptr<1>, i64) -> !llvm.ptr<1>
+    %t = llvm.call @__tile_load_f16(%src, %r1, %n) : (!llvm.ptr<1>, i32, i64) -> i32
+    %dst = llvm.getelementptr inbounds %y[%off] : (!llvm.ptr<1>, i64) -> !llvm.ptr<1>
+    llvm.call @__tile_store_f16(%dst, %t, %r1, %n) : (!llvm.ptr<1>, i32, i32, i64) -> ()
+    %inext = llvm.add %i, %one : i64
+    {tail}
+  ^done:
+    llvm.return
+  }}
+}}
+"#
+            )
+        };
+
+        let barriers = |cpp: &str| cpp.matches("PipeBarrier<PIPE_ALL>").count();
+
+        let looped = convert_mlir_to_cpp(&kernel(true), 256 * 1024)
+            .expect("the looping kernel must convert")
+            .source;
+        let straight = convert_mlir_to_cpp(&kernel(false), 256 * 1024)
+            .expect("the straight-line kernel must convert")
+            .source;
+
+        // The WAR barrier must sit between the store and the back edge, not
+        // merely somewhere in the function.
+        let store_end = looped
+            .find("DataCopyPad")
+            .map(|i| looped[i..].find("}\n").map(|j| i + j).unwrap_or(i))
+            .expect("the looping kernel must contain a UB->GM store");
+        let after_store = &looped[store_end..];
+        let fence = after_store
+            .find("PipeBarrier<PIPE_ALL>")
+            .expect("no barrier after the store; the back edge is unfenced:\n{looped}");
+        let back = after_store
+            .find("goto __bb_")
+            .expect("the looping kernel lost its back edge");
+        assert!(
+            fence < back,
+            "the barrier must precede the branch that closes the loop:\n{}",
+            after_store
+        );
+
+        assert_eq!(
+            barriers(&straight),
+            barriers(&looped) - 1,
+            "the loop must add exactly one barrier over the straight-line form; \
+             straight:\n{straight}\nlooped:\n{looped}"
+        );
+    }
+
     #[test]
     fn the_llvm_and_cf_spellings_of_a_branch_emit_the_same_guard() {
         // `%n` is 16 f16 elements = 32 bytes = exactly one block; a smaller

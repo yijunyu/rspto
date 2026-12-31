@@ -39,17 +39,30 @@ part, re-published here, **not measured by CI**:
 | figure | value | attested |
 | ------ | ----- | -------- |
 | rung 1 `expressible` | 1 / 24 | 2026-12-31, `910b` |
-| rung 2 `runs` | 0 / 24 | 2026-12-31, `910b` |
-| rung 3 `verified` | 0 / 24 | 2026-12-31, `910b` |
+| rung 2 `runs` | 1 / 24 | 2026-12-31, `910b` |
+| rung 3 `verified` | 1 / 24 | 2026-12-31, `910b` |
 | `ascend910b`-blocked (declare `ascend950` only) | 8 / 24 | derived from the corpus every run |
 | P, before/after ≥ 1.05× by −2SE | 0 / 24 | 2026-12-31, `910b` |
 
-Both zeros are **refusals, not losses**. Rungs 2 and 3 stand at 0 because
-`ops/ascendc/torch_ops_extension` has no binding for the generated operator
-yet, so neither arm has been called. P stands at 0 because this cell has no
-ref-vs-ref control, so the counting rule is uncalibrated and the reader
-declines to score anything. Nothing has been tried and failed: the readers keep
-*not attempted* and *failed* in separate columns, on purpose.
+**What the 1 on rung 3 is, exactly.** One operator, `scatter_nd_update_asc`,
+is bound into `ops/ascendc/torch_ops_extension` alongside the vendor's own and
+compared against it case by case on the recipe's own harness cases. A scatter
+moves bits and never interprets them, so the comparison is exact — 0
+mismatching elements, no tolerance to set and none introduced. **The generated
+arm is narrower than the vendor operator**, which declares six dtype
+combinations to its two: of the recipe's ten cases it covers 2, agrees exactly
+on both, and the other 8 are reported `NOT COVERED` and stay in the
+denominator. Two further cases with negative indices were added, because the
+recipe's own generator produces none and the vendor's negative-index guard is
+otherwise unexercised; both agree exactly. The control that this is not the
+vendor compared against itself: the two arms carry distinct `aclnn` symbols
+and separate kernel directories, and on an int32-indices input the vendor
+accepts while the generated arm refuses.
+
+P stands at 0 because this cell has no ref-vs-ref control, so the counting rule
+is uncalibrated and the reader declines to score anything — a **refusal, not a
+loss**. The readers keep *not attempted* and *failed* in separate columns, on
+purpose.
 
 To see rungs 2 and 3 yourself, run the readers with no flag on a machine with
 the part. `--ci-surface` is what CI uses, and it withholds them rather than
