@@ -17,6 +17,7 @@
   "corpus": "https://gitcode.com/cann/cann-recipes-infer",
   "corpus_sha": "8d0bbec801891d638f5f20e3b118ad612cf63b86",
   "baseline_taken": "2026-12-31",
+  "attested_host": "910b",
   "baseline_note": "Round 1095. scatter_nd_update_asc reaches rung 1 (expressible): the Rust toolchain now emits a complete CANN custom-op package -- op_host (OpDef, InferShape/InferDataType, TilingData, tiling) and an op_kernel entry taking the trailing workspace/tiling GM_ADDRs -- which builds and installs on 910b beside the vendor arms. Headline is still 0/24 VERIFIED, because verified needs a per-case numerical comparison and there is no call path for the new op yet. The rung-1 pass carries a caveat: the Rust arm covers 2 of the vendor's 3 dtypes and cannot skip a negative index.",
   "operators": {
     "avsg_copy": {

@@ -251,18 +251,28 @@ def test_no_page_embeds_a_recording_that_is_not_in_the_tree():
 
 
 def test_every_referenced_recording_exists():
-    """Relative links that 404 are worse than no demo at all."""
+    """Relative links that 404 are worse than no demo at all.
+
+    Only RELATIVE links are checked. An absolute URL is somebody else's
+    server -- the CI status badge and the shields.io endpoint badges in the
+    README's Status block are the live ones here -- and resolving it against
+    the filesystem would report every one of them as missing. Their currency
+    is guarded instead by `tests/test_status_surface.py`, which regenerates
+    the committed payloads and diffs them.
+    """
+
+    def is_remote(link: str) -> bool:
+        return link.startswith(("http://", "https://", "//", "mailto:"))
 
     missing = []
     for page in EXPECTED_MARKDOWN:
         src = ROOT / page
-        for rel in re.findall(
-            r"\]\(([^)]*demo/(?:media|narration)/[^)]+)\)", src.read_text(encoding="utf-8")
-        ):
-            if not (src.parent / rel).resolve().is_file():
+        text = src.read_text(encoding="utf-8")
+        for rel in re.findall(r"\]\(([^)]*demo/(?:media|narration)/[^)]+)\)", text):
+            if not is_remote(rel) and not (src.parent / rel).resolve().is_file():
                 missing.append(f"{page} -> {rel}")
-        for rel in re.findall(r"!\[[^\]]*\]\(([^)]+)\)", src.read_text(encoding="utf-8")):
-            if not (src.parent / rel).resolve().is_file():
+        for rel in re.findall(r"!\[[^\]]*\]\(([^)]+)\)", text):
+            if not is_remote(rel) and not (src.parent / rel).resolve().is_file():
                 missing.append(f"{page} -> {rel}")
     assert not missing, "broken media links:\n" + "\n".join(missing)
 

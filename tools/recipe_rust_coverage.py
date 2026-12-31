@@ -84,6 +84,18 @@ SOC_PATTERN = re.compile(r"ascend910_93|ascend910b|ascend950")
 RUNGS = ("expressible", "runs", "verified")
 STATES = ("not_attempted", "pass", "fail")
 
+# Rungs 2 and 3 are DEVICE results. `runs` needs a custom-op package built and
+# executed on a 910b NPU; `verified` needs its output compared case by case
+# against the vendor kernel on the same part. Neither can be established on a
+# machine without the device, so `--ci-surface` reports only the rung below and
+# says so, rather than printing a zero a reader would mistake for a finding.
+#
+# This split is a REPORTING boundary, not a data one: both rungs stay in the
+# ledger, both stay in the default report, and a human on a device box sees
+# them by running the reader with no flag.
+CI_RUNGS = ("expressible",)
+DEVICE_RUNGS = ("runs", "verified")
+
 # Regions of a `.opspec` whose contents are copied verbatim into the generated
 # op_host. Everything else in the package is produced by the generator from the
 # spec's declarations. Keep this in step with `crates/pto_to_ascendc/src/custom_op.rs`,
@@ -258,45 +270,99 @@ def tally(operators: list[str], ledger: dict) -> dict:
     return {"rows": rows}
 
 
-def report(operators: list[str], ledger: dict, as_json: bool) -> None:
+def badge(operators: list[str], ledger: dict, which: str) -> dict:
+    """A shields.io endpoint payload for something CI can actually establish.
+
+    Only rung 1 and the corpus shape are offered. A `verified` badge is
+    deliberately absent: CI has no NPU, so a 0 emitted here would read as a CI
+    finding when CI never looked. The attested device numbers live in the
+    README, labelled with the date and part they were taken on.
+    """
+    rows = tally(operators, ledger)["rows"]
+    total = len(rows)
+    if which == "expressible":
+        n = sum(1 for r in rows if r["expressible"] == "pass")
+        return {
+            "schemaVersion": 1,
+            "label": "recipe ops expressible in Rust",
+            "message": f"{n}/{total}",
+            "color": "brightgreen" if n == total else "blue" if n else "lightgrey",
+        }
+    if which == "corpus":
+        blocked = sum(1 for r in rows if r["soc_blocked"])
+        return {
+            "schemaVersion": 1,
+            "label": f"recipe corpus @ {PINNED_SHA[:7]}",
+            "message": f"{total} ops, {blocked} {TARGET_SOC}-blocked",
+            "color": "informational",
+        }
+    die(f"unknown badge {which!r}")
+    raise AssertionError  # unreachable; die() exits
+
+
+def report(
+    operators: list[str],
+    ledger: dict,
+    as_json: bool,
+    ci_surface: bool = False,
+) -> None:
     result = tally(operators, ledger)
     rows = result["rows"]
     total = len(rows)
     blocked = [r["operator"] for r in rows if r["soc_blocked"]]
+    shown = CI_RUNGS if ci_surface else RUNGS
     counts = {
         rung: {state: sum(1 for r in rows if r[rung] == state) for state in STATES}
         for rung in RUNGS
     }
 
     if as_json:
-        print(
-            json.dumps(
-                {
-                    "corpus_sha": PINNED_SHA,
-                    "denominator": total,
-                    "target_soc": TARGET_SOC,
-                    "soc_blocked": blocked,
-                    "counts": counts,
-                    "headline": f"{counts['verified']['pass']}/{total}",
-                    "tolerance": {k: list(v) for k, v in TOLERANCE.items()},
-                    "rows": rows,
-                },
-                indent=2,
-                sort_keys=True,
-            )
-        )
+        payload = {
+            "corpus_sha": PINNED_SHA,
+            "denominator": total,
+            "target_soc": TARGET_SOC,
+            "soc_blocked": blocked,
+            "counts": {r: counts[r] for r in shown},
+            "rows": (
+                [{k: v for k, v in r.items() if k not in DEVICE_RUNGS} for r in rows]
+                if ci_surface
+                else rows
+            ),
+        }
+        if ci_surface:
+            payload["surface"] = "ci"
+            payload["device_rungs_withheld"] = list(DEVICE_RUNGS)
+            payload["headline"] = f"{counts['expressible']['pass']}/{total}"
+        else:
+            payload["headline"] = f"{counts['verified']['pass']}/{total}"
+            payload["tolerance"] = {k: list(v) for k, v in TOLERANCE.items()}
+        print(json.dumps(payload, indent=2, sort_keys=True))
         return
 
     print(f"corpus          cann-recipes-infer @ {PINNED_SHA[:12]}")
     print(f"denominator     {total} operator projects under ops/ascendc/src")
     print(f"target part     {TARGET_SOC}")
     print()
-    print(
-        f"HEADLINE        {counts['verified']['pass']}/{total} VERIFIED in Rust; "
-        f"{len(blocked)}/{total} unreachable on {TARGET_SOC} for SoC reasons"
-    )
+    if ci_surface:
+        print(
+            f"HEADLINE        {counts['expressible']['pass']}/{total} EXPRESSIBLE in "
+            f"Rust; {len(blocked)}/{total} unreachable on {TARGET_SOC} for SoC reasons"
+        )
+        print()
+        print("  RUNGS 2 AND 3 ARE WITHHELD ON THIS SURFACE, NOT ZERO.")
+        print("  `runs` and `verified` are device results: they need a custom-op")
+        print(f"  package built and executed on an {TARGET_SOC} part, which this")
+        print("  machine does not have. Reporting them here would publish a number")
+        print("  nobody measured. Run this reader with no flag on a device box to")
+        print("  see them, or read the attested figures in the README, which carry")
+        print("  the date and part they were taken on.")
+    else:
+        print(
+            f"HEADLINE        {counts['verified']['pass']}/{total} VERIFIED in Rust; "
+            f"{len(blocked)}/{total} unreachable on {TARGET_SOC} for SoC reasons"
+        )
     print()
-    for rung in RUNGS:
+    for rung in shown:
         c = counts[rung]
         print(
             f"  {rung:<12} pass {c['pass']:>2}   fail {c['fail']:>2}   "
@@ -323,26 +389,41 @@ def report(operators: list[str], ledger: dict, as_json: bool) -> None:
     for name in blocked:
         print(f"    - {name}")
     print()
-    print(f"  {'operator':<30} {'soc':<4} {'expr':<13} {'runs':<13} verified")
+    header = "  " + f"{'operator':<30} {'soc':<4} " + " ".join(f"{r:<13}" for r in shown)
+    print(header.rstrip())
     for r in rows:
         mark = "950" if r["soc_blocked"] else "910b"
-        print(
-            f"  {r['operator']:<30} {mark:<4} {r['expressible']:<13} "
-            f"{r['runs']:<13} {r['verified']}"
-        )
-    print()
-    print("  rung 3 tolerance, by output dtype (rtol, atol):")
-    for dtype, (rtol, atol) in sorted(TOLERANCE.items()):
-        print(f"    {dtype:<6} rtol {rtol:<8} atol {atol}")
+        cells = " ".join(f"{r[rung]:<13}" for rung in shown)
+        print(f"  {r['operator']:<30} {mark:<4} {cells}".rstrip())
+    if not ci_surface:
+        print()
+        print("  rung 3 tolerance, by output dtype (rtol, atol):")
+        for dtype, (rtol, atol) in sorted(TOLERANCE.items()):
+            print(f"    {dtype:<6} rtol {rtol:<8} atol {atol}")
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--json", action="store_true", help="machine-readable output")
+    ap.add_argument(
+        "--ci-surface",
+        action="store_true",
+        help="report only what a machine with no NPU can establish: rung 1, the "
+        "denominator and the SoC split. Rungs 2 and 3 are withheld, not zeroed.",
+    )
+    ap.add_argument(
+        "--badge",
+        choices=("expressible", "corpus"),
+        help="emit a shields.io endpoint payload. Only CI-establishable facts "
+        "are offered; there is deliberately no `verified` badge.",
+    )
     args = ap.parse_args()
     operators = operator_projects()
     ledger = load_ledger(operators)
-    report(operators, ledger, args.json)
+    if args.badge:
+        print(json.dumps(badge(operators, ledger, args.badge), indent=2, sort_keys=True))
+        return 0
+    report(operators, ledger, args.json, ci_surface=args.ci_surface)
     return 0
 
 

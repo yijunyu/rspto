@@ -19,6 +19,7 @@
   "corpus": "https://gitcode.com/cann/cann-recipes-infer",
   "corpus_sha": "8d0bbec801891d638f5f20e3b118ad612cf63b86",
   "baseline_taken": "2026-12-31",
+  "attested_host": "910b",
   "baseline_note": "First reading. No operator has a Rust counterpart that reaches a device kernel, so every non-SoC-blocked operator is `no_rust_impl` -- not attempted, not failed. Two toolchain gaps explain the whole column and are recorded in `_toolchain_gaps` below; neither is per-operator, so no amount of per-operator work moves this number until they close.",
   "_toolchain_gaps": [
     {
@@ -29,7 +30,9 @@
     {
       "gap": "no op_host / TilingData emission",
       "evidence": "pto-to-ascendc emits a direct-launch kernel: an `extern \"C\" __global__ __aicore__` entry plus a `_do` launcher taking blockDim/stream/raw pointers, with fixed SetGlobalBuffer and InitBuffer sizes. A sweep of all Rust sources under crates/ for op_host, TilingData, GET_TILING_DATA, OpDef and REGISTER_OP returns nothing on the emission side.",
-      "consequence": "The emitted artefact cannot be installed as a custom-op package, which is how the BEFORE arm is called. The two arms would differ in launch contract, so the AFTER arm as specified cannot be built. Generating only op_kernel and hand-writing op_host is the obvious path and is untried."
+      "consequence": "SUPERSEDED. The emitted artefact now installs as a custom-op package beside the vendor arms (17 kernel dirs = 16 vendor + 1 Rust), so the two arms can share a launch contract. The remaining blocker for the AFTER arm is narrower: ops/ascendc/torch_ops_extension has no binding for the generated operator, so there is still no call path. Kept here rather than deleted because the gap explains every `no_rust_impl` row above it.",
+      "status": "CLOSED 2026-12-31",
+      "closed_by": "crates/pto_to_ascendc/src/custom_op.rs (923 lines, 18 tests) now generates the whole seven-file package: _def.cpp (OpDef/OP_ADD), _proto.cpp (InferShape/InferDataType), _tiling.h (BEGIN_TILING_DATA_DEF/REGISTER_TILING_DATA_CLASS), _tiling.cpp (GetPlatformInfo/PostTiling/RunTiling/IMPL_OP_OPTILING), the op_kernel entry with trailing workspace/tiling GM_ADDRs and GET_TILING_DATA, the kernel body, and a 4-target CMakeLists. Route (b) was chosen over hand-writing op_host per operator because the vendor's scatter_nd_update_asc op_host is 423 lines against a 195-line op_kernel -- op_host is the larger half, and ~78% of it is mechanical. What remains hand-written is ~29 lines per operator, carried verbatim from the .opspec into two fenced regions; see `provenance` in rust_coverage.json, which records the split per operator."
     }
   ],
   "operators": {

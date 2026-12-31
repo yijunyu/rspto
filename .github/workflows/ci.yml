@@ -1,8 +1,10 @@
 # RsPTO CI.
 #
-# Five gates. The first three are the original ones -- lint, the Rust
-# toolchain, and pytest -- and the last two exist because "it installs out of
-# the box" was a claim the pipeline did not check:
+# Seven gates. The first three are the original ones -- lint, the Rust
+# toolchain, and pytest -- the next two exist because "it installs out of
+# the box" was a claim the pipeline did not check, and the last two make CI
+# the place the coverage figures are read, so nobody has to run a reader by
+# hand to learn where the project stands:
 #
 #   * `lint` runs pre-commit over the whole tree, which is what makes the
 #     repository's own lint scripts gates rather than files.
@@ -15,6 +17,11 @@
 #   * `install` runs `install.sh` the way the README tells a new user to, then
 #     invokes every binary it claims to have installed.
 #   * `wheel` builds and installs the Python wheel into a fresh venv.
+#   * `corpus-reach` probes whether this runner can reach gitcode.com, where
+#     the recipe corpus lives. It is a measurement, not an assumption.
+#   * `coverage` reads the corpus at its pin, publishes what a device-free
+#     runner can establish into the step summary, and fails if the committed
+#     shields.io badge payloads have gone stale against it.
 #
 # SUBMODULES. Neither `third_party/pypto` nor `third_party/cann-recipes-infer`
 # is fetched by the first five jobs, and that is measured rather than assumed:
@@ -26,6 +33,24 @@
 # `third_party/cann-recipes-infer` is 1.4 GB and lives on gitcode.com, so only
 # the `coverage` job wants it, and only after `corpus-reach` has established
 # that this runner can get there at all.
+#
+# THE DEVICE BOUNDARY, and the switch that encodes it. Coverage has three
+# rungs. Rung 1 (`expressible`) is a compile result and a GitHub runner can
+# establish it. Rungs 2 (`runs`) and 3 (`verified`) are DEVICE results -- they
+# need a custom-op package built and executed on an ascend910b part -- and so
+# is the whole of the P (before/after performance) reader. A runner has no
+# NPU, so CI reports neither: a `verified 0/24` published from here would read
+# as a CI finding when CI never looked, and that is a worse failure than
+# saying nothing.
+#
+# `CI_HAS_NPU` below is the single switch. While it is "false" the `coverage`
+# job passes `--ci-surface` to the coverage reader, which WITHHOLDS rungs 2
+# and 3 and prints why, and the perf reader's NUMBER is not published -- only
+# its tests run, because those are pure Python and legitimate here. Both rungs
+# stay in the ledgers and in the readers' default output; a human on a device
+# box sees them by running the readers with no flag. Set CI_HAS_NPU to "true"
+# when a self-hosted runner with an ascend910b part is attached to this
+# repository, and the withheld rungs and the P number come back.
 
 name: ci
 
@@ -34,17 +59,26 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # A corpus bump moves the denominator, and the readers exit 2 when it does.
+  # Nobody has to commit for that to be true, so nobody should have to commit
+  # for it to surface: this re-probes gitcode and re-runs both readers daily.
+  schedule:
+    - cron: "17 4 * * *"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # See "THE DEVICE BOUNDARY" above. Flip to "true" only with a real part.
+  CI_HAS_NPU: "false"
+
 jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - uses: pre-commit/action@v3.0.1
@@ -52,7 +86,7 @@ jobs:
   toolchain:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # No toolchain action: `rust-toolchain.toml` is the single pin, and
       # letting the runner honour it is what keeps CI and a contributor's
       # machine on the same compiler.
@@ -77,8 +111,8 @@ jobs:
   pytest:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - name: Install pytest
@@ -98,7 +132,7 @@ jobs:
   install:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # The README's own one-liner is `curl ... install.sh | bash`, which takes
       # the clone path. That path is exercised by RSPTO_REPO below; the plain
       # invocation here is the "from a checkout" form the README documents
@@ -133,8 +167,8 @@ jobs:
   wheel:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - name: Build and install the wheel into a fresh venv
@@ -182,26 +216,72 @@ jobs:
     if: ${{ needs.corpus-reach.outputs.reachable == 'true' }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - name: Fetch the corpus at its pin
         run: git submodule update --init --depth 1 third_party/cann-recipes-infer
-      - name: Read the Rust-rewrite coverage
+      # `--ci-surface` unless a part is attached. It withholds rungs 2 and 3
+      # and says so in its own output; it does not print them as zero.
+      - name: Choose the reporting surface
+        id: surface
         run: |
-          python tools/recipe_rust_coverage.py
-          python tools/recipe_rust_coverage.py --json > "$RUNNER_TEMP/coverage.json"
+          if [ "$CI_HAS_NPU" = "true" ]; then
+              echo "flag=" >> "$GITHUB_OUTPUT"
+          else
+              echo "flag=--ci-surface" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Read the Rust-rewrite coverage
+        run: python tools/recipe_rust_coverage.py ${{ steps.surface.outputs.flag }}
+      # The badges are committed files, so they can go stale against the
+      # ledger they summarise. Regenerating and diffing is what stops a public
+      # badge claiming a number the repository no longer holds.
+      - name: The committed badges are current
+        run: |
+          python tools/recipe_rust_coverage.py --badge expressible \
+            > bench/recipes/badges/expressible.json
+          python tools/recipe_rust_coverage.py --badge corpus \
+            > bench/recipes/badges/corpus.json
+          git diff --exit-code -- bench/recipes/badges/ || {
+              echo "::error::Committed badge payloads are stale. Regenerate with"
+              echo "::error::  python3 tools/recipe_rust_coverage.py --badge expressible > bench/recipes/badges/expressible.json"
+              echo "::error::  python3 tools/recipe_rust_coverage.py --badge corpus     > bench/recipes/badges/corpus.json"
+              exit 1
+          }
       - name: Publish the reading
         run: |
           {
             echo '### Rust coverage of the CANN recipe operators'
             echo
+            if [ "$CI_HAS_NPU" != "true" ]; then
+                echo 'This runner has no NPU. Rungs 2 (`runs`) and 3 (`verified`)'
+                echo 'are device results and are **withheld, not zero** — see the'
+                echo 'README'"'"'s Status section for the attested device figures,'
+                echo 'which carry the date and part they were taken on. CI'
+                echo 're-publishes those; it does not verify them.'
+                echo
+            fi
             echo '```'
-            python tools/recipe_rust_coverage.py
+            python tools/recipe_rust_coverage.py ${{ steps.surface.outputs.flag }}
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-      - name: The reader's own tests
+      # The perf reader's NUMBER is device-derived and its ref-vs-ref control
+      # has not been run, so CI has nothing of its own to say about P and does
+      # not publish it. Its tests are pure Python and belong here.
+      - name: Publish the P reading
+        if: ${{ env.CI_HAS_NPU == 'true' }}
+        run: |
+          {
+            echo '### Before/after performance (P)'
+            echo
+            echo '```'
+            python tools/recipe_rust_perf.py
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Both readers' own tests
         run: |
           python -m pip install --upgrade pip pytest
-          python -m pytest tests/test_recipe_rust_coverage.py -q
+          python -m pytest tests/test_recipe_rust_coverage.py \
+                           tests/test_recipe_rust_perf.py \
+                           tests/test_status_surface.py -q

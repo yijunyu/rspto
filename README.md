@@ -11,6 +11,52 @@ tile handle is consumed exactly once, because a tile is deliberately not `Copy`
 — so a double store or a use after scope is a borrow-check error rather than a
 wrong answer on a card.
 
+## Status
+
+<!-- STATUS:BEGIN -- generated figures below are checked by
+     tests/test_status_surface.py against the readers. Edit the ledgers, not
+     this block. -->
+
+[![ci](https://github.com/yijunyu/rspto/actions/workflows/ci.yml/badge.svg)](https://github.com/yijunyu/rspto/actions/workflows/ci.yml)
+[![recipe ops expressible in Rust](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fyijunyu%2Frspto%2Fmain%2Fbench%2Frecipes%2Fbadges%2Fexpressible.json)](#coverage-how-much-of-the-recipe-corpus-is-expressed-in-rust)
+[![recipe corpus](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fyijunyu%2Frspto%2Fmain%2Fbench%2Frecipes%2Fbadges%2Fcorpus.json)](#coverage-how-much-of-the-recipe-corpus-is-expressed-in-rust)
+
+**The badges above report only what a GitHub runner can establish.** CI has no
+NPU. It derives the denominator from the corpus at its pinned sha, checks the
+ledgers' schema, provenance and internal consistency, runs both readers' tests,
+and re-publishes rung 1. It does not — and cannot — establish that a kernel
+*runs* on a part or that its output is *right*.
+
+| rung | what it means | established by |
+| ---- | ------------- | -------------- |
+| 1 `expressible` | a Rust source exists and emits a compilable CANN custom-op package | **CI**, every run |
+| 2 `runs` | that package builds and executes on an `ascend910b` part | a device box, attested below |
+| 3 `verified` | its output matches the vendor kernel case by case, within a published per-dtype tolerance | a device box, attested below |
+
+**Attested device figures** — these are results recorded from runs on a real
+part, re-published here, **not measured by CI**:
+
+| figure | value | attested |
+| ------ | ----- | -------- |
+| rung 1 `expressible` | 1 / 24 | 2026-12-31, `910b` |
+| rung 2 `runs` | 0 / 24 | 2026-12-31, `910b` |
+| rung 3 `verified` | 0 / 24 | 2026-12-31, `910b` |
+| `ascend910b`-blocked (declare `ascend950` only) | 8 / 24 | derived from the corpus every run |
+| P, before/after ≥ 1.05× by −2SE | 0 / 24 | 2026-12-31, `910b` |
+
+Both zeros are **refusals, not losses**. Rungs 2 and 3 stand at 0 because
+`ops/ascendc/torch_ops_extension` has no binding for the generated operator
+yet, so neither arm has been called. P stands at 0 because this cell has no
+ref-vs-ref control, so the counting rule is uncalibrated and the reader
+declines to score anything. Nothing has been tried and failed: the readers keep
+*not attempted* and *failed* in separate columns, on purpose.
+
+To see rungs 2 and 3 yourself, run the readers with no flag on a machine with
+the part. `--ci-surface` is what CI uses, and it withholds them rather than
+printing a zero.
+
+<!-- STATUS:END -->
+
 **One tree, four tools, a corpus and a serving utility.** The tools are in
 `crates/`, the corpora in `bench/`, the narrated demo in `demo/`, and the
 serving utility in `ds4-rs-ascend/`. Each section here is collapsed to a
@@ -40,12 +86,6 @@ what is on a branch.
 Five tools land on `PATH`: `rspto`, `ptoas-rs`, `pto-diff`, `pto-to-ascendc`
 and `tile-search`. CI runs this script on a clean runner and invokes every one
 of them, so the claim above is checked rather than asserted.
-
-While this repository is private that URL returns 404 unauthenticated —
-verified. Either fetch it with a token, `gh api
-repos/yijunyu/rspto/contents/install.sh --jq .content | base64 -d | bash`, or
-use the from-a-checkout form above.
-
 
 **Stable Rust is enough.** No nightly, no LLVM, no MLIR bindings, and no
 third-party dependencies — a release build is a few seconds, which is why this
