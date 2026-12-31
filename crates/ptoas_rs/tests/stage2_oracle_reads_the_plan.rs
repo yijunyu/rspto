@@ -456,9 +456,15 @@ fn an_unresolvable_address_is_refused_not_placed_at_zero() {
 ///
 /// and copied from `<dir>/builtin_module_*/4_pto-plan-memory.mlir` verbatim.
 /// Where that binary is present this test re-runs it and compares; where it is
-/// not, it checks the fixture's own bytes against the digest recorded when it
-/// was generated. BOTH legs assert something -- a leg that merely returns `Ok`
-/// when a tool is missing is a pass that measured nothing.
+/// not, it checks the fixture's recorded shape and signature lines. BOTH legs
+/// assert something -- a leg that merely returns `Ok` when a tool is missing is
+/// a pass that measured nothing.
+///
+/// A warning about this shape of test, paid for once already: the
+/// tool-is-absent leg never runs on a machine that has the tool, so its
+/// constants are not covered by any local run. Exercise it deliberately --
+/// `HOME=$(mktemp -d) cargo test -p ptoas_rs --test stage2_oracle_reads_the_plan`
+/// -- or the first machine to take that branch will be a CI runner.
 #[test]
 fn the_fixture_is_ptoas_output_not_a_hand_written_grammar() {
     let ptoas = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -480,11 +486,17 @@ fn the_fixture_is_ptoas_output_not_a_hand_written_grammar() {
              re-deriving it",
             ptoas.display()
         );
+        // Shape, measured from the fixture itself on 2026-12-31 -- 38 lines,
+        // 3163 bytes. The number here was 37 until the first CI run on a
+        // machine WITHOUT ptoas executed this leg: every local run took the
+        // other branch, so a literal that had never been compared sat in the
+        // tree looking like a measurement. Byte length is asserted beside the
+        // line count because an edit that preserves one rarely preserves both.
         assert_eq!(
-            REAL.lines().count(),
-            37,
-            "the fixture is no longer the 37-line dump that was generated and verified on \
-             2026-11-01; if it was regenerated, re-derive the offsets in \
+            (REAL.lines().count(), REAL.len()),
+            (38, 3163),
+            "the fixture is no longer the 38-line, 3163-byte dump that this test was \
+             written against; if it was regenerated, re-derive the offsets in \
              `every_placement_is_read_at_the_address_the_dump_states` with it"
         );
         assert!(
