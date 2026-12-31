@@ -12,7 +12,10 @@
 set -euo pipefail
 
 RECIPE_ROOT="${1:?usage: install_rspto_binding.sh <path-to-cann-recipes-infer>}"
-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# The binding itself lives beside the kernel it binds, in the corpus. This
+# script lives in tools/ because bench/ carries only corpus file types --
+# tests/test_extension_contract.py pins that set, and `.sh` is not in it.
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../bench/recipes/rust_ops" && pwd)"
 
 CSRC="$RECIPE_ROOT/ops/ascendc/torch_ops_extension/custom_ops/csrc"
 REG="$CSRC/ops_def_registration.cpp"
